@@ -1,0 +1,3036 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>杖剑传说 | 行动顺序分析</title>
+<!-- 标签页图标：取自「速行風舞」技能图标的圆形部分 -->
+<link rel="icon" type="image/png" href="assets/favicon.png" />
+<link rel="apple-touch-icon" href="assets/favicon.png" />
+<style>
+  * {
+    box-sizing: border-box;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    min-height: 100vh;
+    background-color: #2b2b2b;
+    color: #ffffff;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+                 "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 64px 20px 48px;
+    /* 背景图：原图已做模糊 + 降饱和 + 压暗处理，保证前景文字清晰可读 */
+    background-image: url('assets/background-light.jpg');
+    background-size: cover;
+    background-position: center top;
+    background-repeat: no-repeat;
+    background-repeat: repeat-y;
+    background-color: #232323;
+  }
+
+  /* 背景图在整页上铺满：用一个固定层承载，避免长页面下半截露白 */
+  body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: -2;
+    pointer-events: none;
+    background-image: url('assets/background-light.jpg');
+    background-size: cover;
+    background-position: center center;
+    background-repeat: no-repeat;
+  }
+
+  /* 渐变遮罩：中心尽量通透以显出背景，四周适度压暗让内容更聚焦 */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background:
+      radial-gradient(ellipse at 50% 42%, rgba(0, 0, 0, 0.06) 0%, rgba(0, 0, 0, 0.34) 78%, rgba(0, 0, 0, 0.46) 100%);
+  }
+
+  .wrap {
+    width: 100%;
+    max-width: 560px;
+    position: relative;
+    z-index: 1;
+    /* 整块内容加一层毛玻璃底板，保证叠在背景图上的文字始终清晰 */
+    background-color: rgba(34, 34, 34, 0.70);
+    -webkit-backdrop-filter: blur(18px) saturate(1.15);
+    backdrop-filter: blur(18px) saturate(1.15);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    border-radius: 18px;
+    padding: 32px 28px 30px;
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.45);
+  }
+
+  h1 {
+    font-size: 34px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-align: center;
+    margin: 0 0 40px;
+    color: #ffffff;
+  }
+
+  /* 标题行：主标题 + 版本号小字，整体居中 */
+  .title-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: center;
+    gap: 8px;
+    margin: 0 0 40px;
+    /* 给右上角资讯栏按钮让出空间，窄屏时不压到按钮 */
+    padding: 0 8px;
+    flex-wrap: wrap;
+  }
+
+  .title-row h1 {
+    margin: 0;
+  }
+
+  .ver {
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 1px;
+    color: #8a8a8a;
+    line-height: 1;
+    /* 相对标题略微上移，读起来像脚标 */
+    transform: translateY(-2px);
+    user-select: none;
+  }
+
+  .field {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    margin-bottom: 18px;
+  }
+
+  .field label {
+    width: 84px;
+    flex: 0 0 84px;
+    height: 46px;
+    display: flex;
+    align-items: center;
+    font-size: 15px;
+    color: #d8d8d8;
+    letter-spacing: 1px;
+  }
+
+  .field-main {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  /* 单位统一提醒：紧贴速度输入区，填之前就能看到 */
+  .unit-note {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    margin: 0 0 14px;
+    padding: 10px 13px;
+    background-color: rgba(214, 158, 46, 0.09);
+    border: 1px solid rgba(214, 158, 46, 0.28);
+    border-radius: 9px;
+    font-size: 12.5px;
+    line-height: 1.75;
+    color: #d8c9a8;
+    letter-spacing: .3px;
+    text-align: left;
+  }
+
+  .unit-note svg {
+    flex: 0 0 auto;
+    width: 15px;
+    height: 15px;
+    margin-top: 2px;
+    stroke: #d6a02e;
+    stroke-width: 1.9;
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .unit-note b {
+    color: #f0d79a;
+    font-weight: 600;
+  }
+
+  /* 示例里的数字用等宽，方便一眼对比「9600」和「10500」 */
+  .unit-note .num {
+    font-variant-numeric: tabular-nums;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 12px;
+    padding: 1px 5px;
+    margin: 0 1px;
+    border-radius: 4px;
+    background-color: rgba(255, 255, 255, 0.07);
+    color: #ffe9b8;
+  }
+
+  /* 速度输入网格：左侧我方、右侧对方 */
+  .speed-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px 22px;
+    margin-bottom: 4px;
+  }
+
+  /* 自由模式：单列排布，速度框与名称框各占满一整行 */
+  .speed-grid.free-grid {
+    grid-template-columns: 1fr;
+    gap: 16px;
+    max-width: 520px;
+  }
+
+  .team-col {
+    min-width: 0;
+  }
+
+  .team-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 10px;
+    font-size: 13px;
+    letter-spacing: 2px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid #3d3d3d;
+  }
+
+  .team-head .who-tag {
+    font-size: 12px;
+    padding: 2px 9px;
+  }
+
+  .team-head .team-count {
+    color: #7d7d7d;
+    font-size: 12px;
+    letter-spacing: .5px;
+  }
+
+  .spd-field {
+    margin-bottom: 12px;
+  }
+
+  .spd-field:last-child {
+    margin-bottom: 0;
+  }
+
+  .spd-field label {
+    display: block;
+    margin-bottom: 6px;
+    font-size: 13px;
+    color: #b8b8b8;
+    letter-spacing: 1px;
+  }
+
+  .spd-field input[type="text"] {
+    height: 44px;
+    font-size: 16px;
+  }
+
+  /* 速度框 + 职业下拉框：一行并排，下拉框在右 */
+  .spd-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .spd-row .spd-input {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  /* 自由模式：速度框右侧的备注文本框（想写什么写什么，可不填）
+     自由模式是单列网格，速度框与名称框上下排，各占满整列宽度 */
+  .name-input {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 6px;
+  }
+
+  .name-input .name-label {
+    flex: 0 0 auto;
+    font-size: 12px;
+    color: #7d7d7d;
+    letter-spacing: 1px;
+  }
+
+  .name-input input {
+    flex: 1 1 auto;
+    min-width: 0;
+    height: 40px;
+    font-size: 15px;
+  }
+
+  /* 自由模式：速度框右侧的「−」「+」按钮 */
+  .free-ctrl {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 14px;
+  }
+
+  /* hidden 属性优先：非自由模式下整块隐藏 */
+  .free-ctrl[hidden] {
+    display: none;
+  }
+
+  /* 第二道保险：非自由模式下再加 is-off，任何情况都不显示、不可点 */
+  .free-ctrl.is-off {
+    display: none !important;
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  .free-btn {
+    width: 46px;
+    height: 46px;
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    background-color: #3a3a3a;
+    border: 1px solid #4d4d4d;
+    border-radius: 8px;
+    color: #e6e6e6;
+    font-size: 22px;
+    font-family: inherit;
+    line-height: 1;
+    cursor: pointer;
+    transition: border-color .18s ease, background-color .18s ease, color .18s ease;
+  }
+
+  .free-btn:hover:not(:disabled) {
+    background-color: #454545;
+    border-color: #6a6a6a;
+    color: #ffffff;
+  }
+
+  .free-btn:active:not(:disabled) {
+    background-color: #2f2f2f;
+  }
+
+  .free-btn:disabled {
+    opacity: .38;
+    cursor: not-allowed;
+  }
+
+  .free-hint {
+    font-size: 12px;
+    color: #7d7d7d;
+    letter-spacing: 1px;
+    margin-left: 2px;
+  }
+
+  .job-wrap {
+    flex: 0 0 auto;
+    position: relative;
+  }
+
+  /* 职业色小圆点：选中职业后显示对应代表色 */
+  .job-dot {
+    position: absolute;
+    left: 10px;
+    top: 50%;
+    width: 10px;
+    height: 10px;
+    margin-top: -5px;
+    border-radius: 50%;
+    background-color: #4a4a4a;
+    pointer-events: none;
+    transition: background-color .18s ease;
+    z-index: 1;
+  }
+
+  .job-dot.dot-warlock { background-color: #3b82f6; }
+  .job-dot.dot-sage     { background-color: #22d3ee; }
+  .job-dot.dot-warrior  { background-color: #ef4444; }
+  .job-dot.dot-knight   { background-color: #facc15; }
+
+  .job-wrap select {
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    appearance: none;
+    width: 116px;
+    height: 44px;
+    padding: 0 30px 0 26px;
+    background-color: #3a3a3a;
+    border: 1px solid #4d4d4d;
+    border-radius: 8px;
+    color: #ffffff;
+    font-size: 15px;
+    font-family: inherit;
+    letter-spacing: 1px;
+    outline: none;
+    cursor: pointer;
+    transition: border-color .18s ease, background-color .18s ease, box-shadow .18s ease;
+  }
+
+  .job-wrap select:hover {
+    background-color: #414141;
+  }
+
+  .job-wrap select:focus {
+    border-color: #7aa7ff;
+    background-color: #414141;
+  }
+
+  .job-wrap select option {
+    background-color: #3a3a3a;
+    color: #ffffff;
+  }
+
+  /* 未选职业（占位项）：字色偏灰，和已选区分开 */
+  .job-wrap select.placeholder {
+    color: #8e8e8e;
+  }
+
+  /* 选中职业后：文字用职业代表色 */
+  .job-wrap select.picked-warlock { color: #8fbcff; }
+  .job-wrap select.picked-sage     { color: #5ee0ea; }
+  .job-wrap select.picked-warrior  { color: #ff8f8f; }
+  .job-wrap select.picked-knight   { color: #ffd75e; }
+
+  /* 没选职业：红框 + 淡红底色 */
+  .job-wrap select.invalid {
+    border-color: #ff6b6b;
+    background-color: #433132;
+    box-shadow: 0 0 0 3px rgba(255, 107, 107, 0.16);
+    color: #ffb3b3;
+  }
+
+  .job-wrap select.invalid:focus {
+    border-color: #ff6b6b;
+  }
+
+  /* 职业下拉框的箭头：同样显式对齐输入框高度，避免依赖父容器高度 */
+  .job-wrap .chevron {
+    position: absolute;
+    right: 10px;
+    top: 0;
+    width: 16px;
+    height: 44px;
+    margin-top: 0;
+    stroke: #9a9a9a;
+    stroke-width: 2.2;
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    pointer-events: none;
+  }
+
+  /* 窄屏时改为上下排列，我方在上、对方在下 */
+  @media (max-width: 620px) {
+    .speed-grid {
+      grid-template-columns: 1fr;
+      gap: 18px;
+    }
+  }
+
+  /* 模式下拉框 */
+  .mode-wrap {
+    flex: 1 1 auto;
+    min-width: 0;
+    position: relative;
+  }
+
+  #mode {
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 46px;
+    padding: 0 44px 0 14px;
+    /* 定位参照：让下拉箭头以输入框本身为基准垂直居中，
+       而不是被下方的说明文字撑高后的 .mode-wrap */
+    position: relative;
+    background-color: rgba(48, 48, 48, 0.86);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+    border: 1px solid #4d4d4d;
+    border-radius: 8px;
+    color: #ffffff;
+    font-size: 17px;
+    font-family: inherit;
+    letter-spacing: 1px;
+    outline: none;
+    cursor: pointer;
+    transition: border-color .18s ease, background-color .18s ease;
+  }
+
+  #mode:hover {
+    background-color: #414141;
+  }
+
+  #mode:focus {
+    border-color: #7aa7ff;
+    background-color: #414141;
+  }
+
+  #mode option {
+    background-color: #3a3a3a;
+    color: #ffffff;
+  }
+
+  /* 下拉箭头：.mode-wrap 里还包含下方的说明文字，高度会被撑大，
+     所以这里不用 top:50%，而是直接对齐下拉框本身的 46px 高度，
+     让箭头垂直居中于输入框内。 */
+  .mode-wrap .chevron {
+    position: absolute;
+    right: 14px;
+    top: 0;
+    height: 46px;
+    width: 18px;
+    margin-top: 0;
+    stroke: #9a9a9a;
+    stroke-width: 2.2;
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    pointer-events: none;
+  }
+
+  /* 模式说明文字：位于下拉框正下方 */
+  .mode-desc {
+    margin-top: 8px;
+    font-size: 12px;
+    line-height: 1.7;
+    color: #7d7d7d;
+    letter-spacing: .5px;
+  }
+
+  .mode-desc:empty {
+    display: none;
+  }
+
+  input[type="text"] {
+    width: 100%;
+    height: 46px;
+    padding: 0 14px;
+    background-color: rgba(48, 48, 48, 0.86);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+    border: 1px solid #4d4d4d;
+    border-radius: 8px;
+    color: #ffffff;
+    font-size: 17px;
+    font-family: inherit;
+    letter-spacing: 1px;
+    outline: none;
+    transition: border-color .18s ease, background-color .18s ease, box-shadow .18s ease;
+  }
+
+  input[type="text"]::placeholder {
+    color: #7d7d7d;
+  }
+
+  input[type="text"]:focus {
+    border-color: #7aa7ff;
+    background-color: #414141;
+  }
+
+  /* 输入有误的输入框：红框 + 淡红底色 */
+  input[type="text"].invalid {
+    border-color: #ff6b6b;
+    background-color: #433132;
+    box-shadow: 0 0 0 3px rgba(255, 107, 107, 0.16);
+  }
+
+  input[type="text"].invalid:focus {
+    border-color: #ff6b6b;
+  }
+
+  /* 单个输入框下方的红色报错文字 */
+  .field-err {
+    margin-top: 6px;
+    font-size: 13px;
+    line-height: 1.5;
+    color: #ff8080;
+    letter-spacing: .5px;
+    display: none;
+  }
+
+  .field-err.show {
+    display: block;
+  }
+
+  button {
+    width: 100%;
+    height: 50px;
+    margin-top: 14px;
+    border: none;
+    border-radius: 8px;
+    background-color: #4a6fa5;
+    color: #ffffff;
+    font-size: 17px;
+    font-family: inherit;
+    letter-spacing: 3px;
+    cursor: pointer;
+    transition: background-color .18s ease, transform .08s ease;
+  }
+
+  button:hover {
+    background-color: #5a80b8;
+  }
+
+  button:active {
+    transform: scale(0.985);
+  }
+
+  /* 运算结果区 */
+  #result {
+    margin-top: 30px;
+    font-size: 15px;
+    line-height: 1.9;
+    color: #e6e6e6;
+    letter-spacing: .5px;
+  }
+
+  #result:empty {
+    display: none;
+  }
+
+  #result .line {
+    font-size: 19px;
+    line-height: 1.8;
+    color: #ffffff;
+    letter-spacing: 1px;
+  }
+
+  #result .line b {
+    font-weight: 600;
+    color: #8fb4ff;
+    padding: 0 2px;
+  }
+
+  #result .detail {
+    margin-top: 6px;
+    font-size: 13px;
+    line-height: 1.8;
+    color: #8e8e8e;
+    letter-spacing: .5px;
+  }
+
+  /* 分节 */
+  #result .section {
+    margin-top: 26px;
+    padding-top: 20px;
+    border-top: 1px solid #3d3d3d;
+  }
+
+  #result .section-title {
+    font-size: 15px;
+    color: #d8d8d8;
+    letter-spacing: 2px;
+    margin-bottom: 14px;
+  }
+
+  /* 行动值卡片 */
+  .av-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    padding: 10px 14px;
+    margin-bottom: 8px;
+    background-color: rgba(51, 51, 51, 0.88);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+    border-radius: 8px;
+    font-size: 16px;
+    letter-spacing: 1px;
+  }
+
+  .av-row .av-name {
+    color: #e6e6e6;
+  }
+
+  .av-row .av-name em {
+    font-style: normal;
+    font-size: 12px;
+    color: #8e8e8e;
+    margin-left: 8px;
+    letter-spacing: .5px;
+  }
+
+  /* 行动值卡片里的“我方 / 对方”小标签，与表格配色一致 */
+  .who-tag {
+    display: inline-block;
+    padding: 2px 10px;
+    border-radius: 999px;
+    font-size: 13px;
+    letter-spacing: 1px;
+  }
+
+  /* 竞技场（无职业）：我方绿、对方红，保持原样 */
+  .who-ally {
+    background-color: rgba(90, 200, 130, 0.20);
+    color: #8ce6ab;
+  }
+
+  .who-enemy {
+    background-color: rgba(235, 90, 90, 0.20);
+    color: #ff8f8f;
+  }
+
+  /* 自由模式：不分我方对方，只用中性的编号 1号 / 2号 */
+  .who-free {
+    background-color: rgba(200, 200, 200, 0.14);
+    color: #e2e2e2;
+  }
+
+  /* 挑战赛（2v2 / 4v4）：改用紫 / 橙，避开职业色
+     术士蓝 #3b82f6、贤者青 #22d3ee、斗士红 #ef4444、骑士黄 #facc15 */
+  .who-ally-job {
+    background-color: rgba(168, 130, 255, 0.22);
+    color: #c9adff;
+  }
+
+  .who-enemy-job {
+    background-color: rgba(255, 152, 88, 0.22);
+    color: #ffbe8a;
+  }
+
+  /* 职业名：嵌在阵营标签里的一段，用职业代表色着色 + 淡色底涂 + 加粗 */
+  .job-text {
+    border-radius: 5px;
+    padding: 0 5px;
+    margin-left: 4px;
+    font-weight: 600;
+    letter-spacing: .5px;
+  }
+
+  /* 术士 · 蓝 */
+  .job-warlock {
+    color: #8fbcff;
+    background-color: rgba(59, 130, 246, 0.30);
+  }
+
+  /* 贤者 · 青 */
+  .job-sage {
+    color: #5ee0ea;
+    background-color: rgba(34, 211, 238, 0.24);
+  }
+
+  /* 斗士 · 红 */
+  .job-warrior {
+    color: #ff8f8f;
+    background-color: rgba(239, 68, 68, 0.26);
+  }
+
+  /* 骑士 · 黄 */
+  .job-knight {
+    color: #ffd75e;
+    background-color: rgba(250, 204, 21, 0.22);
+  }
+
+  .av-row .av-value {
+    font-size: 18px;
+    font-weight: 600;
+    color: #8fb4ff;
+  }
+
+  /* 行动顺序表格 */
+  .seq-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 15px;
+    letter-spacing: .5px;
+    table-layout: fixed;
+  }
+
+  .seq-table th {
+    font-weight: 500;
+    font-size: 13px;
+    color: #9a9a9a;
+    letter-spacing: 1px;
+    padding: 0 10px 10px;
+    border-bottom: 1px solid #3d3d3d;
+    text-align: center;
+  }
+
+  /* 默认三列：顺序 / 行动者 / 对应行动值 */
+  .seq-table th:first-child,
+  .seq-table td:first-child {
+    width: 20%;
+    text-align: center;
+  }
+
+  .seq-table th:nth-child(2),
+  .seq-table td:nth-child(2) {
+    width: 28%;
+    text-align: center;
+  }
+
+  .seq-table th:nth-child(3),
+  .seq-table td:nth-child(3) {
+    width: 26%;
+    text-align: right;
+  }
+
+  .seq-table th:last-child,
+  .seq-table td:last-child {
+    width: 26%;
+    text-align: right;
+  }
+
+  /* 挑战赛四列：顺序 / 我方 / 对方 / 对应行动值 */
+  .seq-table.duel th:first-child,
+  .seq-table.duel td:first-child {
+    width: 16%;
+  }
+
+  .seq-table.duel th:nth-child(2),
+  .seq-table.duel td:nth-child(2),
+  .seq-table.duel th:nth-child(3),
+  .seq-table.duel td:nth-child(3) {
+    width: 26%;
+    text-align: center;
+  }
+
+  .seq-table.duel th:last-child,
+  .seq-table.duel td:last-child {
+    width: 32%;
+    text-align: right;
+  }
+
+  .seq-table td {
+    padding: 9px 10px;
+    border-bottom: 1px solid #343434;
+    color: #e6e6e6;
+  }
+
+  .seq-table tr:last-child td {
+    border-bottom: none;
+  }
+
+  .seq-table td.no {
+    color: #8e8e8e;
+  }
+
+  .seq-table td.av {
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+    color: #ffffff;
+  }
+
+  /* 竞技场：同一方连续行动时，第二手起整行加框（我方绿、对方红） */
+  .seq-table tbody tr.streak-ally td {
+    background-color: rgba(90, 200, 130, 0.10);
+    border-top: 1px solid #5ac882;
+    border-bottom: 1px solid #5ac882;
+  }
+
+  .seq-table tbody tr.streak-ally td:first-child {
+    border-left: 3px solid #5ac882;
+  }
+
+  .seq-table tbody tr.streak-ally td:last-child {
+    border-right: 3px solid #5ac882;
+  }
+
+  .seq-table tbody tr.streak-ally td.no,
+  .seq-table tbody tr.streak-ally td.av {
+    color: #8ce6ab;
+  }
+
+  .seq-table tbody tr.streak-enemy td {
+    background-color: rgba(226, 96, 96, 0.10);
+    border-top: 1px solid #e26060;
+    border-bottom: 1px solid #e26060;
+  }
+
+  .seq-table tbody tr.streak-enemy td:first-child {
+    border-left: 3px solid #e26060;
+  }
+
+  .seq-table tbody tr.streak-enemy td:last-child {
+    border-right: 3px solid #e26060;
+  }
+
+  .seq-table tbody tr.streak-enemy td.no,
+  .seq-table tbody tr.streak-enemy td.av {
+    color: #f09a9a;
+  }
+
+  /* 挑战赛：我方列淡紫底、对方列淡橙底，整列区分阵营 */
+  .seq-table.duel td.col-ally {
+    background-color: rgba(168, 130, 255, 0.18);
+  }
+
+  .seq-table.duel td.col-enemy {
+    background-color: rgba(255, 152, 88, 0.18);
+  }
+
+  /* 挑战赛：表头跟着列底色走 */
+  .seq-table.duel th.col-ally {
+    color: #c9adff;
+  }
+
+  .seq-table.duel th.col-enemy {
+    color: #ffbe8a;
+  }
+
+  /* 挑战赛：职业名独占一格，只用职业代表色，不再带“我方 / 对方” */
+  .seq-table td.who .job-cell {
+    display: inline-block;
+    padding: 2px 9px;
+    border-radius: 999px;
+    font-size: 13px;
+    letter-spacing: .5px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  /* 对方进度：越接近 10000 说明对方攒得越满 */
+  .seq-table td.lead {
+    font-variant-numeric: tabular-nums;
+    color: #8e8e8e;
+  }
+
+  .seq-table td.who .tag {
+    display: inline-block;
+    padding: 2px 10px;
+    border-radius: 999px;
+    font-size: 13px;
+    letter-spacing: 1px;
+  }
+
+  /* 自由模式：不分阵营，中性灰 */
+  .tag-free {
+    background-color: rgba(200, 200, 200, 0.14);
+    color: #e2e2e2;
+  }
+
+  /* 竞技场：我方 = 绿色，对方 = 红色 */
+  .tag-ally {
+    background-color: rgba(90, 200, 130, 0.20);
+    color: #8ce6ab;
+  }
+
+  .tag-enemy {
+    background-color: rgba(235, 90, 90, 0.20);
+    color: #ff8f8f;
+  }
+
+  /* 挑战赛：我方 = 紫色，对方 = 橙色（避开职业色） */
+  .tag-ally-job {
+    background-color: rgba(168, 130, 255, 0.22);
+    color: #c9adff;
+  }
+
+  .tag-enemy-job {
+    background-color: rgba(255, 152, 88, 0.22);
+    color: #ffbe8a;
+  }
+
+  /* “已完成一轮”那一行的分隔感 */
+  .seq-table tr.lap td {
+    border-bottom: 1px solid #4a4a4a;
+  }
+
+  #result .note {
+    margin-top: 14px;
+    font-size: 12px;
+    line-height: 1.8;
+    color: #7d7d7d;
+    letter-spacing: .5px;
+  }
+
+  /* 表格容器：让表格横向不出界即可，纵向交给整页滚动 */
+  .seq-scroll {
+    width: 100%;
+    overflow-x: auto;
+  }
+
+  /* 延长行动顺序按钮 */
+  #moreBtn {
+    display: block;
+    width: 100%;
+    margin-top: 18px;
+    padding: 13px 16px;
+    font-size: 15px;
+    letter-spacing: 2px;
+    font-family: inherit;
+    color: #cfdcff;
+    background-color: #333333;
+    border: 1px solid #4a4a4a;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: background-color .18s, border-color .18s, color .18s;
+  }
+
+  #moreBtn:hover {
+    background-color: #3d3d3d;
+    border-color: #5a6a8a;
+    color: #ffffff;
+  }
+
+  #moreBtn:active {
+    background-color: #2c2c2c;
+  }
+
+  /* 回到顶部：右下角浮动按钮，滚动到一定距离后才出现 */
+  #topBtn {
+    position: fixed;
+    right: 28px;
+    bottom: 28px;
+    z-index: 2;
+    width: 52px;
+    height: 52px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: rgba(60, 60, 60, 0.94);
+    border: 1px solid #5a5a5a;
+    border-radius: 50%;
+    color: #ffffff;
+    cursor: pointer;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(12px);
+    transition: opacity .22s, transform .22s, visibility .22s, background-color .18s;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+    z-index: 50;
+  }
+
+  #topBtn.show {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+  }
+
+  #topBtn:hover {
+    background-color: #4a4a4a;
+  }
+
+  #topBtn svg {
+    width: 26px;
+    height: 26px;
+    stroke: currentColor;
+    stroke-width: 2.6;
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  @media (max-width: 560px) {
+    #topBtn {
+      right: 16px;
+      bottom: 16px;
+      width: 46px;
+      height: 46px;
+    }
+  }
+
+  #result .err {
+    color: #ff8080;
+  }
+
+  /* ============ 资讯栏 ============ */
+  /* 按钮挂在主面板右上角外侧：.wrap 为定位参照，
+     桌面端 left:100% 推到框外右边，窄屏时自动贴回框内右上角，不遮挡标题 */
+  .info-btn {
+    position: absolute;
+    top: 6px;
+    left: calc(100% + 14px);
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    height: 38px;
+    padding: 0 15px 0 12px;
+    width: auto;
+    margin: 0;
+    background-color: rgba(44, 44, 44, 0.82);
+    -webkit-backdrop-filter: blur(12px) saturate(1.1);
+    backdrop-filter: blur(12px) saturate(1.1);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 999px;
+    color: #d8e2ff;
+    font-size: 14px;
+    font-family: inherit;
+    letter-spacing: 1.5px;
+    line-height: 1;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color .18s ease, border-color .18s ease,
+                color .18s ease, transform .08s ease, box-shadow .18s ease;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+  }
+
+  .info-btn:hover {
+    background-color: rgba(58, 64, 82, 0.92);
+    border-color: rgba(150, 178, 255, 0.55);
+    color: #ffffff;
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.42);
+  }
+
+  .info-btn:active {
+    transform: scale(0.97);
+  }
+
+  .info-btn svg {
+    width: 19px;
+    height: 19px;
+    flex: 0 0 auto;
+    stroke: currentColor;
+    stroke-width: 1.9;
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  /* 窄屏：主面板几乎占满屏宽，按钮收回框内右上角，避免出界 */
+  @media (max-width: 900px) {
+    .info-btn {
+      top: 14px;
+      left: auto;
+      right: 14px;
+      height: 34px;
+      padding: 0 12px 0 10px;
+      font-size: 13px;
+      letter-spacing: 1px;
+    }
+
+    .info-btn svg {
+      width: 17px;
+      height: 17px;
+    }
+  }
+
+  /* ---- 遮罩层：只负责接住点击（点任意处关闭），不再额外压暗背景 ---- */
+  .info-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 90;
+    background-color: rgba(0, 0, 0, 0.10);
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity .26s ease, visibility .26s ease;
+  }
+
+  .info-overlay.open {
+    opacity: 1;
+    visibility: visible;
+  }
+
+  /* ---- 弹窗本体：从上方快速下落 + 淡入，落到屏幕中央 ---- */
+  .info-modal {
+    position: fixed;
+    left: 50%;
+    top: 50%;
+    z-index: 91;
+    /* 屏幕较小时最多占 78vh 高、左右留 20px 余量，
+       保证四周始终有一圈可点击区域用来关闭 */
+    width: min(520px, calc(100vw - 40px));
+    max-height: 78vh;
+    max-height: 78dvh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    padding: 24px 24px 18px;
+    background-color: rgba(38, 38, 38, 0.94);
+    -webkit-backdrop-filter: blur(22px) saturate(1.2);
+    backdrop-filter: blur(22px) saturate(1.2);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 16px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.62);
+    /* 初始：在屏幕上方之外、略缩小 */
+    transform: translate(-50%, -50%) translateY(-56vh) scale(0.96);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: transform .34s cubic-bezier(.22, .9, .3, 1.06),
+                opacity .22s ease,
+                visibility .34s;
+  }
+
+  .info-modal.open {
+    transform: translate(-50%, -50%) translateY(0) scale(1);
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+  }
+
+  /* 标题行：翻开的书 + 标题 */
+  .info-head {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding-bottom: 14px;
+    margin-bottom: 16px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    flex: 0 0 auto;
+  }
+
+  .info-head svg {
+    width: 20px;
+    height: 20px;
+    flex: 0 0 auto;
+    stroke: #9fb6ff;
+    stroke-width: 1.9;
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .info-head .info-head-title {
+    font-size: 14px;
+    letter-spacing: 3px;
+    color: #b9c4dd;
+  }
+
+  /* 正文：可滚动，长内容也不会把弹窗撑出屏幕 */
+  .info-body {
+    position: relative;
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    padding-right: 4px;
+    /* 分页切换时不让页面整体横向抖动 */
+    scrollbar-gutter: stable;
+  }
+
+  /* 仅当正文确实溢出时，才在底部加一层渐隐提示“还有内容” */
+  .info-body.has-more {
+    -webkit-mask-image: linear-gradient(to bottom, #000 0, #000 calc(100% - 24px), transparent 100%);
+    mask-image: linear-gradient(to bottom, #000 0, #000 calc(100% - 24px), transparent 100%);
+  }
+
+  .info-body::-webkit-scrollbar {
+    width: 5px;
+  }
+
+  .info-body::-webkit-scrollbar-thumb {
+    background-color: rgba(255, 255, 255, 0.18);
+    border-radius: 3px;
+  }
+
+  /* 单页：默认隐藏，只有当前页显示 */
+  .info-page {
+    display: none;
+  }
+
+  .info-page.active {
+    display: block;
+    animation: pageIn .26s ease both;
+  }
+
+  @keyframes pageIn {
+    from { opacity: 0; transform: translateX(8px); }
+    to   { opacity: 1; transform: translateX(0); }
+  }
+
+  /* 标题居中，正文保持居左 */
+  .info-body h2,
+  .info-body .info-title {
+    margin: 0 0 14px;
+    font-size: 21px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    color: #ffffff;
+    text-align: center;
+  }
+
+  .info-body p {
+    margin: 0 0 12px;
+    font-size: 14px;
+    line-height: 1.9;
+    color: #cfcfcf;
+    letter-spacing: .4px;
+    text-align: left;
+  }
+
+  .info-body p strong {
+    color: #ffffff;
+    font-weight: 600;
+  }
+
+  /* 公式块 */
+  .info-formula {
+    margin: 16px 0 6px;
+    padding: 14px 16px;
+    background-color: rgba(58, 66, 88, 0.55);
+    border: 1px solid rgba(140, 168, 240, 0.26);
+    border-radius: 10px;
+    text-align: center;
+  }
+
+  .info-formula .formula-label {
+    font-size: 12px;
+    color: #8e9ab8;
+    letter-spacing: 2px;
+    margin-bottom: 8px;
+  }
+
+  .info-formula .formula-main {
+    font-size: 17px;
+    line-height: 1.6;
+    color: #ffffff;
+    letter-spacing: 1px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .info-formula .formula-main em {
+    font-style: normal;
+    color: #9fb6ff;
+    font-weight: 600;
+  }
+
+  .info-formula .formula-note {
+    margin-top: 9px;
+    font-size: 12px;
+    line-height: 1.7;
+    color: #8e9ab8;
+    letter-spacing: .5px;
+  }
+
+  /* ---- 分页条：左箭头 · 页码点 · 右箭头 ---- */
+  .info-pager {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px solid rgba(255, 255, 255, 0.09);
+  }
+
+  .pager-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    margin: 0;
+    width: 34px;
+    background-color: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 50%;
+    color: #b9c4dd;
+    cursor: pointer;
+    transition: background-color .16s ease, border-color .16s ease,
+                color .16s ease, transform .1s ease;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .pager-btn:hover {
+    background-color: rgba(120, 150, 230, 0.20);
+    border-color: rgba(150, 178, 255, 0.55);
+    color: #ffffff;
+  }
+
+  .pager-btn:active {
+    transform: scale(0.92);
+  }
+
+  .pager-btn svg {
+    width: 17px;
+    height: 17px;
+    stroke: currentColor;
+    stroke-width: 2;
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .pager-dots {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+  }
+
+  .pager-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background-color: rgba(255, 255, 255, 0.22);
+    transition: background-color .2s ease, width .2s ease;
+  }
+
+  .pager-dot.on {
+    width: 16px;
+    border-radius: 3px;
+    background-color: #9fb6ff;
+  }
+
+  /* ---- 分类对照：增益类 / 属性类 ---- */
+  .info-rule {
+    margin: 16px 0 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+
+  .rule-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 11px;
+    padding: 11px 13px;
+    background-color: rgba(48, 56, 74, 0.42);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 9px;
+    text-align: left;
+  }
+
+  /* 复刻技能面板左下角那种蓝底标签的观感 */
+  .rule-tag {
+    flex: 0 0 auto;
+    display: inline-block;
+    padding: 3px 9px;
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    line-height: 1.35;
+    white-space: nowrap;
+  }
+
+  .rule-tag-buff {
+    background-color: #2f6fb5;
+    color: #ffffff;
+  }
+
+  .rule-tag-attr {
+    background-color: #3a63c4;
+    color: #ffffff;
+  }
+
+  .rule-desc {
+    font-size: 13.5px;
+    line-height: 1.75;
+    color: #c4c8d4;
+    letter-spacing: .3px;
+  }
+
+  .rule-desc strong {
+    color: #ffffff;
+    font-weight: 600;
+  }
+
+  /* ---- 技能截图并排：横向排布，每张图更大、标签更易辨认 ---- */
+  .shot-pair {
+    margin: 16px 0 14px;
+    display: flex;
+    flex-direction: row;
+    gap: 10px;
+  }
+
+  .shot {
+    flex: 1 1 0;
+    min-width: 0;
+    margin: 0;
+    padding: 7px 7px 9px;
+    background-color: rgba(48, 56, 74, 0.4);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    border-radius: 9px;
+    text-align: left;
+  }
+
+  .shot img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 4px;
+    /* 截图本身带发光与描边，压暗一点让说明文字更突出 */
+    filter: brightness(0.95);
+  }
+
+  .shot figcaption {
+    margin-top: 8px;
+    font-size: 12px;
+    line-height: 1.7;
+    color: #b9bfcd;
+    letter-spacing: .2px;
+  }
+
+  .shot figcaption strong {
+    display: block;
+    color: #ffffff;
+    font-weight: 600;
+    margin-bottom: 2px;
+  }
+
+  /* 窄屏放不下并排两张图，改回竖排 */
+  @media (max-width: 460px) {
+    .shot-pair {
+      flex-direction: column;
+    }
+  }
+
+  /* 功能介绍块：比公式块更「正文」一些，用于讲解某功能的用法 */
+  .info-tip {
+    margin: 16px 0 14px;
+    padding: 14px 16px 4px;
+    background-color: rgba(48, 56, 74, 0.45);
+    border: 1px solid rgba(140, 168, 240, 0.20);
+    border-left: 3px solid #7f9cf5;
+    border-radius: 10px;
+    text-align: left;
+  }
+
+  .info-tip .tip-title {
+    margin-bottom: 10px;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    color: #a9bcf0;
+  }
+
+  .info-tip p {
+    margin: 0 0 10px;
+    font-size: 13.5px;
+    line-height: 1.85;
+    color: #c4c8d4;
+    letter-spacing: .3px;
+    text-align: left;
+  }
+
+  .info-tip p strong {
+    color: #e8ecf7;
+    font-weight: 600;
+  }
+
+  /* 底部小字提示 */
+  .info-foot {
+    flex: 0 0 auto;
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    font-size: 11px;
+    line-height: 1.5;
+    color: #7a7a7a;
+    letter-spacing: 1px;
+    text-align: center;
+  }
+
+  /* 资讯栏打开时锁住页面滚动，避免弹窗后面的页面跟着动 */
+  html.info-lock,
+  html.info-lock body {
+    overflow: hidden;
+  }
+
+  @media (max-width: 560px) {
+    .info-modal {
+      width: calc(100vw - 32px);
+      max-height: 74vh;
+      max-height: 74dvh;
+      padding: 20px 18px 14px;
+      border-radius: 14px;
+    }
+
+    .info-body h2 {
+      font-size: 19px;
+    }
+
+    .info-formula .formula-main {
+      font-size: 15px;
+    }
+  }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <!-- 资讯栏入口：桌面端浮在主面板右上角外侧，窄屏收进框内右上角 -->
+    <button type="button" class="info-btn" id="infoBtn" aria-haspopup="dialog" aria-controls="infoModal">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M12 6.5C10.4 5.2 8.2 4.6 4.8 4.7c-.7 0-1.3.6-1.3 1.3v10.6c0 .7.6 1.3 1.3 1.3 3.4-.1 5.6.5 7.2 1.8" />
+        <path d="M12 6.5c1.6-1.3 3.8-1.9 7.2-1.8.7 0 1.3.6 1.3 1.3v10.6c0 .7-.6 1.3-1.3 1.3-3.4-.1-5.6.5-7.2 1.8" />
+        <path d="M12 6.5v13" />
+      </svg>
+      <span>资讯栏</span>
+    </button>
+
+    <div class="title-row">
+      <h1>杖剑传说行动顺序分析</h1>
+      <span class="ver">v1.0</span>
+    </div>
+
+    <div class="field">
+      <label for="mode">模式</label>
+      <div class="mode-wrap">
+        <select id="mode" autocomplete="off">
+          <option value="arena" selected>竞技场</option>
+          <option value="2v2">2v2 挑战赛</option>
+          <option value="4v4">4v4 挑战赛</option>
+          <option value="free">自由</option>
+        </select>
+        <svg class="chevron" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M6 9l6 6 6-6" />
+        </svg>
+        <div class="mode-desc" id="modeDesc"></div>
+      </div>
+    </div>
+
+    <!-- 单位统一提醒：紧贴速度输入区，四种模式都显示 -->
+    <div class="unit-note">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="12" cy="12" r="9" />
+        <path d="M12 8v5" />
+        <path d="M12 16.2v.1" />
+      </svg>
+      <div>
+        <b>请先统一速度单位。</b>几个速度框必须用同一套单位，否则结果会严重失真。
+        例如把 <span class="num">9600万</span> 填成 <span class="num">9600</span>、
+        把 <span class="num">1.05亿</span> 填成 <span class="num">1.05</span>，
+        两者相差上万倍，算出的行动顺序毫无意义。
+        建议统一按「<b>万</b>」为单位填写：<span class="num">1.05亿</span> 请填
+        <span class="num">10500</span>。
+      </div>
+    </div>
+
+    <!-- 速度输入：按模式动态生成（竞技场 1+1、2v2 为 2+2、4v4 为 4+4、自由为可增减的 N 个） -->
+    <div class="speed-grid" id="speedGrid"></div>
+
+    <!-- 自由模式专用：加减速度框 -->
+    <div class="free-ctrl" id="freeCtrl" hidden>
+      <button type="button" class="free-btn" id="freeMinus" title="减少一个速度框" aria-label="减少一个速度框">−</button>
+      <button type="button" class="free-btn" id="freePlus" title="增加一个速度框" aria-label="增加一个速度框">+</button>
+      <span class="free-hint" id="freeHint"></span>
+    </div>
+
+    <button type="button" id="submitBtn">提 交</button>
+
+    <div id="result"></div>
+  </div>
+
+  <!-- 资讯栏：遮罩层 + 弹窗，点击遮罩任意处即可关闭 -->
+  <div class="info-overlay" id="infoOverlay"></div>
+
+  <div class="info-modal" id="infoModal" role="dialog" aria-modal="true" aria-labelledby="infoHeadTitle" aria-hidden="true">
+    <div class="info-head">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M12 6.5C10.4 5.2 8.2 4.6 4.8 4.7c-.7 0-1.3.6-1.3 1.3v10.6c0 .7.6 1.3 1.3 1.3 3.4-.1 5.6.5 7.2 1.8" />
+        <path d="M12 6.5c1.6-1.3 3.8-1.9 7.2-1.8.7 0 1.3.6 1.3 1.3v10.6c0 .7-.6 1.3-1.3 1.3-3.4-.1-5.6.5-7.2 1.8" />
+        <path d="M12 6.5v13" />
+      </svg>
+      <span class="info-head-title" id="infoHeadTitle">游戏知识</span>
+    </div>
+
+    <!-- 分页容器：每页一屏，左右箭头切换 -->
+    <div class="info-body" id="infoBody">
+
+      <!-- ===== 第 1 页：速度与行动值 ===== -->
+      <section class="info-page active" data-page="0">
+        <h2 class="info-title">速度与行动值</h2>
+
+        <p>在行动顺序的推演中，<strong>速度</strong>是决定谁先出手的唯一依据。速度越快的单位，
+          每轮需要等待的时间越短，<strong>行动值</strong>就越小；速度越慢，行动值越大，出手越靠后。</p>
+
+        <p>换句话说，速度与行动值是此消彼长的关系：把速度提高一倍，行动值并不会简单减半，
+          而是按平方根的比例缩短。</p>
+
+        <div class="info-formula">
+          <div class="formula-label">行动值计算公式</div>
+          <div class="formula-main">
+            行动值 = <em>10000</em> ÷ √( 该单位速度 ÷ 全场最慢速度 )
+          </div>
+          <div class="formula-note">
+            基准固定为 10000，因此全场最慢的单位行动值恒为 10000。
+          </div>
+        </div>
+
+        <p>举例来说：若全场最慢速度为 100，某单位速度为 400，则 400 ÷ 100 = 4，
+          √4 = 2，行动值 = 10000 ÷ 2 = 5000 —— 它只需等最慢单位一半的时间就能再次行动。</p>
+      </section>
+
+      <!-- ===== 第 2 页：为什么会有“套圈” ===== -->
+      <section class="info-page" data-page="1">
+        <h2 class="info-title">为什么会有“套圈”</h2>
+
+        <p>行动值不是固定不变的读数，而是像赛跑一样<strong>不断累加</strong>：一个单位每行动一次，
+          行动值就往上加一档。全场始终只放行数值最小的那个单位，所以谁的数值涨得慢，谁就轮得更频繁。</p>
+
+        <p>这就是关键 —— 速度差带来的是<strong>每一手都在累积</strong>的优势。快方行动一次只前进一小步，
+          慢方行动一次却要前进一大步，两人的差距于是越拉越大，并不会稳定在某个固定间隔上。</p>
+
+        <div class="info-formula">
+          <div class="formula-label">套圈是怎么发生的</div>
+          <div class="formula-main">
+            快方第 <em>n</em> 手的行动值 ≤ 慢方第 <em>n−1</em> 手的行动值
+          </div>
+          <div class="formula-note">
+            即：在慢方还没轮到第二手之前，快方已经攒够了第二手。
+          </div>
+        </div>
+
+        <p>把它想象成田径场上的套圈：快方跑完一圈回到起点，慢方还在半路上，于是快方又获得了一次行动机会。
+          在行动顺序表里，就会看到<strong>同一方连续出现两行</strong> —— 也就是工具里用彩色边框高亮出来的那一行。
+          连续行动两次之所以是巨大优势，正因为你在对手做出反应之前，已经打出了两套完整的动作。</p>
+
+        <p>至于套圈<strong>什么时候出现，取决于双方速度差有多大</strong>：速度差距悬殊时，
+          可能在前 10 手之内就完成一次套圈；速度只是略微领先时，往往要等到 30 多手之后才会累积到这一步。
+          速度差越小，需要的行动次数越多 —— 但优势一直在累积，套圈迟早会来。</p>
+      </section>
+
+      <!-- ===== 第 3 页：套圈魔物是推图之本 ===== -->
+      <section class="info-page" data-page="2">
+        <h2 class="info-title">套圈魔物是推图之本</h2>
+
+        <p>比起竞技场和挑战赛，<strong>推图才是大多数玩家真正的日常</strong>。而推图里的魔物有一个很鲜明的特点：
+          它们的<strong>速度普遍偏慢</strong>，但<strong>伤害极高</strong>，并且往往会在特定回合释放一次
+          足以打倒玩家的<strong>爆发性攻击</strong>。</p>
+
+        <p>这意味着，和魔物比拼"谁扛得住"通常不是好选择 —— 那记爆发性攻击一旦落地，前面攒下的血量优势瞬间归零。
+          真正稳妥的思路是：<strong>在它放出那记攻击之前，先把它的血量打空</strong>。</p>
+
+        <div class="info-formula">
+          <div class="formula-label">推图的核心思路</div>
+          <div class="formula-main">
+            套圈魔物 → 抢先行动 → 在爆发回合到来前击败它
+          </div>
+          <div class="formula-note">
+            魔物速度越慢，我方越容易连续行动，套圈也就越早出现。
+          </div>
+        </div>
+
+        <p>这正是<strong>套圈</strong>在推图里的价值：因为魔物慢，我方很容易在它两次行动之间插入两次甚至更多次行动。
+          每一次套圈，都等于你多打了一整套输出，而魔物还没轮到出手。套圈来得越早、越频繁，
+          你能在爆发回合之前累积的伤害就越多 —— 于是"扛住那一下"就变成了"根本不需要扛"。</p>
+
+        <p>所以推图的准备工作，本质上是在回答一个问题：<strong>我能在第几手之前把这只魔物打掉？</strong>
+          换句话说，我需要知道<strong>套圈会在第几手发生</strong>。这正是本站「自由模式」的用途。</p>
+
+        <div class="info-tip">
+          <div class="tip-title">用自由模式给魔物命名</div>
+          <p>切到<strong>自由模式</strong>，每个速度框下方都有一个<strong>「名称」</strong>输入框。
+            把魔物和冒险者分别填进去 —— 比如给速度框起名「森狼酋长」「冒险者」——
+            结果里就会直接用这些名字报出出手顺序，而不是「1号」「2号」，一眼就能看出谁在第几手行动。</p>
+          <p>名称<strong>留空时会自动显示为「N号」</strong>，想改随时改。速度框还能用 <strong>+ / −</strong>
+            自由增减，方便你把整队人和多只魔物一起摆进去。</p>
+          <p>接着<strong>不断调整速度数值去试</strong>：把魔物的速度填成你实际遇到的值，再微调自己的速度，
+            看行动顺序表里套圈出现在第几手、以及那记爆发性攻击落在第几手之前。
+            反复试几次，你就能确定<strong>自己需要多少速度，才能在魔物放出爆发之前完成击杀</strong>。</p>
+        </div>
+
+        <p>把这个习惯固定下来：<strong>每遇到一只卡关的魔物，先用自由模式推演一遍套圈时机，再决定配速。</strong>
+          推图从此不再靠运气硬扛，而是可以提前算清楚的事。</p>
+      </section>
+
+      <!-- ===== 第 4 页：增益类技能和属性类技能 ===== -->
+      <section class="info-page" data-page="3">
+        <h2 class="info-title">增益类技能和属性类技能</h2>
+
+        <p>速度加成来源的技能，大致分成两类：<strong>增益类技能</strong>与<strong>属性类技能</strong>。
+          这两类在计算时走的完全是不同的规则，而<strong>决定它属于哪一类的依据，就写在技能面板上</strong>。</p>
+
+        <div class="info-rule">
+          <div class="rule-item">
+            <span class="rule-tag rule-tag-buff">增益效果</span>
+            <span class="rule-desc">百分比<strong>只作用于基础速度</strong>，其自身附带的固定数值<strong>吃不到百分比</strong></span>
+          </div>
+          <div class="rule-item">
+            <span class="rule-tag rule-tag-attr">属性</span>
+            <span class="rule-desc">它提供的速度附加值<strong>同样受加速、减速百分比影响</strong>，约等于基础速度</span>
+          </div>
+        </div>
+
+        <p><strong>怎么一眼看出是哪种？</strong>打开技能面板，看技能卡片<strong>左下角的那个标签</strong> ——
+          写着「<strong>增益效果</strong>」的就是增益类，写着「<strong>属性</strong>」的就是属性类。
+          标签位置固定，不需要任何额外的说明文字，多看一眼就清楚了。</p>
+
+        <div class="shot-pair">
+          <figure class="shot">
+            <img src="assets/skill-buff.jpg" alt="速行風舞技能面板，左下角标签为「增益效果」" />
+            <figcaption>
+              <strong>速行風舞</strong>
+              战技<br />
+              左下角标签「增益效果」<br />
+              属于增益类技能
+            </figcaption>
+          </figure>
+
+          <figure class="shot">
+            <img src="assets/skill-attribute.jpg" alt="迅時之力技能面板，左下角标签为「属性」" />
+            <figcaption>
+              <strong>迅時之力</strong>
+              秘法<br />
+              左下角标签「属性」<br />
+              属于属性类技能
+            </figcaption>
+          </figure>
+        </div>
+
+        <p>对照上面两张图就很直观：<strong>速行風舞</strong>的左下角写着「增益效果」，
+          <strong>迅時之力</strong>的左下角写着「属性」—— 一眼就能分辨，
+          不需要任何额外的说明文字。</p>
+
+        <div class="info-formula">
+          <div class="formula-label">一个重要的现状</div>
+          <div class="formula-main">
+            目前<em>没有任何属性类技能</em>提供<em>带百分比的</em>速度加成
+          </div>
+          <div class="formula-note">
+            属性类技能目前只给固定数值；而增益类技能则可能百分比与数值同时出现。
+          </div>
+        </div>
+
+        <p>也就是说，<strong>属性类技能的附加值目前全是实打实的数值</strong>，没有百分比这一说；
+          而<strong>增益类技能则可能同时带着百分比和固定数值</strong>，两种一起出现时就要小心别算错 —— 具体怎么算，
+          见下一页。</p>
+
+        <p>不过别把这条当成永久结论：随着后续技能不断加入，属性类技能将来完全可能出现带百分比的速度加成。
+          所以每次看新技能时，还是<strong>先确认左下角的标签</strong>，再决定它该吃不吃百分比。</p>
+
+        <div class="info-tip">
+          <div class="tip-title">在本站怎么用</div>
+          <p>本站只接受<strong>最终速度</strong>，不区分加成来源。无论这个数值是算出来的还是直接抄面板上的，
+            只要几个速度框填的是<strong>同一口径</strong>，行动顺序就是准的。</p>
+        </div>
+
+        <p>先画个饼，后续更新我可能会推出<strong>加成效果模式</strong>，让大家比对带不带这个技能的差别，
+          目前还是需要你乖乖输入最终速度噢~</p>
+      </section>
+
+      <!-- ===== 第 5 页：速度加成的叠加规则 ===== -->
+      <section class="info-page" data-page="4">
+        <h2 class="info-title">速度加成怎么叠加</h2>
+
+        <p>速度加成里最容易被算错的一点是<strong>乘算的基数到底是什么</strong>。答案是：
+          百分比只作用于<strong>基础速度</strong>，所有固定数值的附加值<strong>永远吃不到百分比</strong>。
+          换句话说，<strong>先把基础速度乘完百分比，最后再把附加值加回去</strong> —— 顺序不能颠倒。</p>
+
+        <div class="info-formula">
+          <div class="formula-label">增益类技能的叠加结构</div>
+          <div class="formula-main">
+            最终速度 = 基础速度 × ( 1 + <em>所有百分比之和</em> ) + <em>所有附加值之和</em>
+          </div>
+          <div class="formula-note">
+            百分比只乘基础速度；附加值单独相加后挂在最后，不参与任何百分比运算。
+          </div>
+        </div>
+
+        <p>这里的<strong>百分比</strong>来自增益类技能，比如「速度 +10%」「速度提升 30%」。
+          它们之间是<strong>相加成一个总百分比</strong>，而不是连乘：两条 +10% 就是 +20%，
+          不是 +21%，而且这 20% 是<strong>加基础速度的 20%</strong>，跟附加值无关。</p>
+
+        <p><strong>减速</strong>同理：减益的百分比也按<strong>基础速度</strong>来扣，
+          所以附加值<strong>同样吃不到减速</strong>。一条 +10% 和一条 −10% 会直接相互抵消，
+          基础速度回到原值，而附加值始终原封不动地留在那里。</p>
+
+        <div class="info-formula">
+          <div class="formula-label">举例</div>
+          <div class="formula-main">
+            10000 × ( 1 + 10% + 15% ) + 2000 = 12500 + 2000 = <em>14500</em>
+          </div>
+          <div class="formula-note">
+            基础 10000，两条增益 +10% 与 +15% 合并为 +25%，只放大基础速度；附加值 +2000 不参与放大。
+          </div>
+        </div>
+
+        <p>对比一下就能看出差别：如果误把附加值也乘进百分比，会算成
+          ( 10000 + 2000 ) × 1.25 = 15000，比真实值多出 500。
+          速度越高、附加值堆得越厚，这个误差就越大 —— 而行动顺序恰恰对这种误差极其敏感。</p>
+
+        <div class="info-tip">
+          <div class="tip-title">一个重要的例外：属性类技能</div>
+          <p>上面这套规则只适用于<strong>增益类技能</strong>。如果是<strong>属性类技能</strong>提供的速度附加值，
+            情况就不同了：这部分附加值<strong>同样会受加速和减速百分比影响</strong>，
+            相当于被当作基础速度的一部分来对待。</p>
+          <p>所以填数值之前，先分清这份加成是<strong>增益技能</strong>给的，还是<strong>属性</strong>给的 ——
+            两者在公式里的位置完全不同。</p>
+        </div>
+
+        <p>还要注意：<strong>装备、宝石、装备词条</strong>这些来源也会影响基础速度。
+          但它们的效果在<strong>战斗开始前就已经结算完毕</strong>，会直接体现在你的基础速度面板上，
+          不需要在战斗中的百分比里再算一遍。</p>
+
+        <div class="info-tip">
+          <div class="tip-title">在本站怎么用</div>
+          <p>本站只接受<strong>最终速度</strong>，不区分加成来源。所以填之前请先把各种加成按上面的规则算完，
+            再把那个结果填进去 —— 只要填的是<strong>同一口径的最终值</strong>，行动顺序就是准的。</p>
+          <p>反过来说，如果两个速度框里一个是「基础速度」、另一个是「算完加成的速度」，
+            那它们就不是同一口径，比较出来的顺序会失真。</p>
+        </div>
+
+        <p><strong>后续计划：</strong>我打算在未来给工具加一个<strong>加成效果模式</strong> ——
+          你可以直接填基础速度、百分比和附加值，由工具替你算最终速度，省去手动代入公式的麻烦。
+          这一版（v1.0）暂时还需要你自己算好再填。</p>
+      </section>
+
+      <!-- ===== 第 6 页：行动值取整与同速先后 ===== -->
+      <section class="info-page" data-page="5">
+        <h2 class="info-title">取整与同速的判定</h2>
+
+        <p>这一页讲两个容易被忽略、却直接影响结论的细节：<strong>行动值怎么取整</strong>，
+          以及<strong>速度完全相同时谁先动</strong>。</p>
+
+        <p>先说取整。行动值的原始计算结果是小数，本站<strong>不截断、不四舍五入</strong>，
+          而是按原值参与排序 —— 只有在<strong>显示</strong>时才会四舍五入到整数位。
+          这样做的原因是：如果先把每人的行动值都取整再比较，两个原本只差 0.4 的单位
+          就会被判成同速，出手顺序可能整个反过来。</p>
+
+        <div class="info-formula">
+          <div class="formula-label">判定顺序的两条规则</div>
+          <div class="formula-main">
+            ① 行动值小的先动 &nbsp;→&nbsp; ② 完全相同时按输入顺序
+          </div>
+          <div class="formula-note">
+            比较用的是未取整的原值，只有显示才做四舍五入。
+          </div>
+        </div>
+
+        <p>再说同速。当两个单位的行动值<strong>完全相等</strong>时，本站的做法是让<strong>排在前面
+          （也就是输入更早）的那一个先出手</strong>。在竞技场里就是「我方」先动 —— 因为左列是我方。</p>
+
+        <p>需要说明的是：游戏里同速时到底谁先动，取决于游戏底层怎么处理这种并列情况，
+          目前还没法完全确认。本站按「输入靠前先动」来排，是一个<strong>合理的推断</strong>，
+          在多数情况下应该与游戏一致，但不敢保证 100% 吻合。</p>
+
+        <p>所以如果你遇到「我和对手速度一模一样，凭什么他先动」的疑惑，先别急着怀疑工具 ——
+          更常见的原因是：你们的行动值并非严格相等，只是<strong>显示成了同一个整数</strong>。</p>
+
+        <div class="info-tip">
+          <div class="tip-title">实战建议</div>
+          <p>想知道自己是否<strong>卡在临界点</strong>上，可以把速度填得稍微精确一些（比如 <b>128.4</b>
+            而不是 <b>128</b>），看行动顺序是否会翻转 —— 会翻转，说明你们本来就极度接近。</p>
+          <p>与其纠结同速时谁先动，不如<strong>把速度再提高一点点</strong>，让对方根本追不上。
+            这样无论游戏底层怎么判定并列，你的先手都是稳的。</p>
+        </div>
+      </section>
+
+    </div>
+
+    <!-- 分页条：左箭头 / 页码 / 右箭头 -->
+    <div class="info-pager">
+      <button type="button" class="pager-btn" id="infoPrev" aria-label="上一页">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
+      </button>
+      <span class="pager-dots" id="infoDots"></span>
+      <button type="button" class="pager-btn" id="infoNext" aria-label="下一页">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
+      </button>
+    </div>
+
+    <div class="info-foot">点击屏幕任意处即可关闭</div>
+  </div>
+
+  <!-- 右下角「回到顶部」：滚动超过一屏后出现 -->
+  <button type="button" id="topBtn" title="回到顶部" aria-label="回到顶部">
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M7 15l5-5 5 5" />
+      <path d="M7 9l5-5 5 5" />
+    </svg>
+  </button>
+
+<script>
+(function () {
+  'use strict';
+
+  var btn = document.getElementById('submitBtn');
+  var out = document.getElementById('result');
+  var topBtn = document.getElementById('topBtn');
+  var modeSel = document.getElementById('mode');
+  var modeDesc = document.getElementById('modeDesc');
+  var speedGrid = document.getElementById('speedGrid');
+  var freeCtrl = document.getElementById('freeCtrl');
+  var freePlus = document.getElementById('freePlus');
+  var freeMinus = document.getElementById('freeMinus');
+  var freeHint = document.getElementById('freeHint');
+
+  // 自由模式当前的速度框数量（最少 2 个，最多 FREE_MAX 个）
+  var FREE_MIN = 2;
+  var FREE_MAX = 15;
+  var freeCount = FREE_MIN;
+
+  /* ============ 模式 ============ */
+  // perSide = 每方人数；rows = 提交后初始展示的出手数（“延长”每次仍追加 STEP 手）
+  var MODES = {
+    arena: {
+      label: '竞技场', perSide: 1, rows: 10,
+      desc: '1 对 1：我方一人、对方一人，按速度推算双方的行动顺序。',
+      note: '速度快的一方行动值较小，因此先出手。'
+    },
+    '2v2': {
+      label: '2v2 挑战赛', perSide: 2, rows: 20,
+      desc: '2 对 2：只填需要关注的人即可（速度 + 职业都填才算一组），至少 2 组。',
+      note: '出手时报到具体的人（如「我方术士」）；同一方两人职业相同时用「（快）」「（慢）」，三人及以上用「（1速）」「（2速）」等区分。'
+    },
+    '4v4': {
+      label: '4v4 挑战赛', perSide: 4, rows: 30,
+      desc: '4 对 4：只填需要关注的人即可（速度 + 职业都填才算一组），至少 2 组。',
+      note: '出手时报到具体的人（如「我方术士」）；同一方两人职业相同时用「（快）」「（慢）」，三人及以上用「（1速）」「（2速）」等区分。'
+    },
+    free: {
+      label: '自由', perSide: 1, neutral: true, rows: 30,
+      desc: '自由模式：用「+」「−」增减速度框，只看行动值与出手顺序。',
+      note: ''
+    }
+  };
+  var currentMode = 'arena';
+
+  // 当前模式的输入项列表（每次切换模式时重建）
+  var inputs = [];
+
+  // 当前这次分析的状态；提交时重置，延长时累加
+  var simState = null;
+
+  /* ============ 常量 ============ */
+  var BASE_AV   = 10000;   // 固定基准：最慢的单位行动值恒为 10000
+  var STEP      = 20;      // 点一次“延长”追加 20 手（四个模式一致）
+  var EPS       = 1e-9;    // 判定“同时到达”的容差
+  var MIN_FULL  = 2;       // 挑战赛至少要有 2 组「速度 + 职业」完整数据
+
+  var FORMAT_MSG = '格式错误：只能输入数字，最多四位小数，如 128 或 37.25';
+
+  /* ============ 校验 ============ */
+  function validate(raw) {
+    var s = raw.trim();
+
+    if (s === '') {
+      return { ok: false, msg: '请输入速度值' };
+    }
+    // 允许 12 / 12.5 / .5 / 0.2531 这类写法，小数位最多四位
+    if (!/^(\d+(\.\d{1,4})?|\.\d{1,4})$/.test(s)) {
+      if (/\d\.\d{5,}$/.test(s)) {
+        return { ok: false, msg: '只能保留四位小数，请检查输入' };
+      }
+      return { ok: false, msg: FORMAT_MSG };
+    }
+
+    var v = Number(s);
+    if (!isFinite(v)) {
+      return { ok: false, msg: FORMAT_MSG };
+    }
+    if (v <= 0) {
+      return { ok: false, msg: '速度必须大于 0' };
+    }
+    return { ok: true, value: v };
+  }
+
+  function clearError(item) {
+    item.el.classList.remove('invalid');
+    item.err.textContent = '';
+    item.err.classList.remove('show');
+  }
+
+  function showError(item, msg) {
+    item.el.classList.add('invalid');
+    item.err.textContent = msg;
+    item.err.classList.add('show');
+  }
+
+  /* ============ 数字格式化 ============ */
+  // 保留至多 n 位小数，去掉末尾多余的 0
+  function trimNum(v, n) {
+    if (!isFinite(v)) return '—';
+    return Number(v.toFixed(n)).toString();
+  }
+
+  // 表格里显示用的整数：四舍五入，带千分位
+  function intText(v) {
+    var r = Math.round(v);
+    return String(r).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  }
+
+  // HTML 转义：用户自由输入的名称里可能带 < > & 等符号，
+  // 直接拼进 innerHTML 会被当成标签解析，所以先转义。
+  function esc(s) {
+    return String(s)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  /* ============ 行动顺序推演 ============ */
+  // 每个单位第 n 次出手，对应的行动值读数是「该单位行动值 × n」：
+  //     速度最快的单位 5793×1、5793×2…；最慢的 10000×1、10000×2…
+  // 把所有人的这些读数放在一起从小到大排序，第几个被数到就是第几手。
+  // 这样“第几手”和“对应行动值”天然一致，而且必然单调递增。
+  //
+  // units: [{ av, side }]，side 为 'ally' 或 'enemy'。
+  // offset/want：跳过前 offset 手、再取 want 手（“延长”时用）。
+  // prevSide：offset 之前那一手的阵营，用来判断跨段的“连续行动”。
+  function simulate(units, want, offset, prevSide) {
+    offset = offset || 0;
+    var total = offset + want;
+    var all = [];
+
+    // 上一手是谁，用来标记“同一方连续行动”
+    var lastSide = prevSide || null;
+
+    // 每个单位各自数到第几次
+    var cnt = units.map(function () { return 1; });
+
+    var guard = 0;
+    while (all.length < total && guard++ < 500000) {
+      // 先找出当前最小读数
+      var min = Infinity;
+      for (var i = 0; i < units.length; i++) {
+        var v = units[i].av * cnt[i];
+        if (v < min) min = v;
+      }
+
+      // 收集这一刻所有同时到达的单位（浮点容差内视为相同）
+      var tie = [];
+      for (var j = 0; j < units.length; j++) {
+        var val = units[j].av * cnt[j];
+        if (val - min <= 1e-9 * Math.max(min, val)) tie.push(j);
+      }
+
+      // 同时到达的排序：行动值小的（更快）先动；行动值也相同则按输入顺序
+      tie.sort(function (a, b) {
+        if (units[a].av !== units[b].av) return units[a].av - units[b].av;
+        return a - b;
+      });
+
+      for (var t = 0; t < tie.length; t++) {
+        var idx = tie[t];
+        var side = units[idx].side;
+        // 与上一手同一方 = 连续行动；第二手起带上标记，渲染时整行加框
+        var isStreak = (lastSide !== null && side === lastSide);
+        all.push({
+          no: all.length + 1,
+          side: side,
+          label: units[idx].label || '',
+          jobPart: units[idx].jobPart || '',
+          name: units[idx].name || '',
+          displayName: units[idx].displayName || '',
+          av: units[idx].av * cnt[idx],
+          // 'ally' / 'enemy' 表示这一手是同方连续行动；null 表示不是
+          streakSide: isStreak ? side : null
+        });
+        lastSide = side;
+        cnt[idx] += 1;
+      }
+    }
+
+    return all.slice(offset, offset + want);
+  }
+
+  /* ============ 职业 ============ */
+  // 只有 2v2 / 4v4 需要为每个速度框配一个职业
+  var JOBS = ['术士', '贤者', '斗士', '骑士'];
+  var JOB_PLACEHOLDER = '职业选择';
+  var JOB_ERR_MSG = '请选择职业';
+
+  // 职业代表色：术士蓝、贤者青、斗士红、骑士黄
+  var JOB_CLASS = {
+    '术士': 'job-warlock',
+    '贤者': 'job-sage',
+    '斗士': 'job-warrior',
+    '骑士': 'job-knight'
+  };
+
+  // 职业名 → 颜色标识后缀（用于下拉框文字色与小圆点）
+  var JOB_DOT_KEY = {
+    '术士': 'warlock',
+    '贤者': 'sage',
+    '斗士': 'warrior',
+    '骑士': 'knight'
+  };
+  var JOB_KEYS = ['warlock', 'sage', 'warrior', 'knight'];
+
+  function needJob() {
+    var info = MODES[currentMode] || MODES.arena;
+    return info.perSide > 1;
+  }
+
+  // 标签内容：阵营名（我方/对方）+ 职业段（职业名 + 快慢后缀）
+  // 例：我方 + 术士（快） → 「我方」用阵营色，「术士（快）」用职业色
+  function tagContent(sideText, jobText) {
+    if (!jobText) return sideText;
+    var cls = JOB_CLASS[jobText.replace(/（.*$/, '')] || '';
+    if (!cls) return sideText + jobText;
+    return sideText + '<span class="job-text ' + cls + '">' + jobText + '</span>';
+  }
+
+  // 挑战赛专用：只显示职业（连同「（快）」「（1速）」等后缀），套职业代表色
+  // 例：术士（慢） → <span class="job-cell job-warlock">术士（慢）</span>
+  function jobCell(jobText) {
+    if (!jobText) return '';
+    var cls = JOB_CLASS[jobText.replace(/（.*$/, '')] || '';
+    if (!cls) return '<span class="job-cell">' + jobText + '</span>';
+    return '<span class="job-cell ' + cls + '">' + jobText + '</span>';
+  }
+
+  /* ============ 表单生成 ============ */
+  // 按当前模式重建左右两列的输入框
+  function buildInputs() {
+    var info = MODES[currentMode] || MODES.arena;
+    var n = info.perSide;
+    var isSolo = (n === 1);
+
+    // 自由模式不分我方/对方，只按 1号、2号 排序
+    if (info.neutral) return buildFreeInputs();
+
+    // 非自由模式：先把「+」「−」整块收起来，再建两列输入框。
+    // 这里必须显式调用，否则从自由模式切回来时按钮会残留。
+    syncFreeCtrl();
+
+    var withJob = needJob();
+
+    inputs = [];
+    var html = '';
+
+    // 左：我方；右：对方。配色随模式变化（竞技场绿/红，挑战赛紫/橙）
+    var allyCls = withJob ? 'who-ally-job' : 'who-ally';
+    var enemyCls = withJob ? 'who-enemy-job' : 'who-enemy';
+
+    [['ally', '我方', allyCls], ['enemy', '对方', enemyCls]].forEach(function (team) {
+      var side = team[0];
+      var head = team[1];
+      var cls = team[2];
+
+      var col = '<div class="team-col">' +
+                  '<div class="team-head">' +
+                    '<span class="who-tag ' + cls + '">' + head + '</span>' +
+                    (isSolo ? '' : '<span class="team-count">' + n + ' 人</span>') +
+                  '</div>';
+
+      for (var k = 1; k <= n; k++) {
+        var id = 'spd_' + side + '_' + k;
+        var jobId = 'job_' + side + '_' + k;
+        // 竞技场沿用“我方速度 / 对方速度”的叫法，多人模式则加编号
+        var label = isSolo ? (head + '速度') : (head + k + '号速度');
+        var name = isSolo ? head : (head + k + '号');
+
+        var jobHtml = '';
+        if (withJob) {
+          jobHtml =
+            '<div class="job-wrap">' +
+              '<span class="job-dot" id="' + jobId + '_dot" aria-hidden="true"></span>' +
+              '<select id="' + jobId + '" class="placeholder" autocomplete="off" ' +
+                'aria-label="' + name + '职业">' +
+                '<option value="" selected>' + JOB_PLACEHOLDER + '</option>' +
+                JOBS.map(function (j) {
+                  return '<option value="' + j + '">' + j + '</option>';
+                }).join('') +
+              '</select>' +
+              '<svg class="chevron" viewBox="0 0 24 24" preserveAspectRatio="xMidYMid meet" aria-hidden="true">' +
+                '<path d="M6 9l6 6 6-6" />' +
+              '</svg>' +
+            '</div>';
+        }
+
+        col += '<div class="spd-field">' +
+                 '<label for="' + id + '">' + label + '</label>' +
+                 '<div class="spd-row">' +
+                   '<div class="spd-input">' +
+                     '<input type="text" id="' + id + '" inputmode="decimal" autocomplete="off" ' +
+                       'placeholder="如 128 或 37.25">' +
+                   '</div>' +
+                   jobHtml +
+                 '</div>' +
+                 '<div class="field-err" id="' + id + '_err"></div>' +
+               '</div>';
+
+        inputs.push({
+          el: null,                     // 插入 DOM 后再取
+          errElId: id + '_err',
+          id: id,
+          side: side,
+          index: k,
+          name: name,
+          jobEl: null,
+          dotEl: null,
+          jobId: withJob ? jobId : null,
+          dotId: withJob ? (jobId + '_dot') : null,
+          job: ''
+        });
+      }
+
+      col += '</div>';
+      html += col;
+    });
+
+    speedGrid.innerHTML = html;
+
+    // 绑定元素与事件
+    bindInputEvents();
+  }
+
+  // 把输入项的 DOM 引用与事件统一绑好（自由模式与阵营模式共用）
+  function bindInputEvents() {
+    inputs.forEach(function (item) {
+      item.el = document.getElementById(item.id);
+      item.err = document.getElementById(item.errElId);
+
+      // 自由模式的名称框：随便填，回车也能提交
+      if (item.nameId) {
+        item.nameEl = document.getElementById(item.nameId);
+        if (item.nameEl) {
+          item.nameEl.addEventListener('keydown', function (e) {
+            if (e.key === 'Enter') submit();
+          });
+        }
+      }
+
+      item.el.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') submit();
+      });
+
+      // 用户重新编辑时，立即撤掉该框的红框与报错
+      item.el.addEventListener('input', function () {
+        if (item.el.classList.contains('invalid')) clearError(item);
+      });
+
+      if (item.jobId) {
+        item.jobEl = document.getElementById(item.jobId);
+        if (item.dotId) item.dotEl = document.getElementById(item.dotId);
+
+        item.jobEl.addEventListener('change', function () {
+          syncJob(item);
+          if (item.jobEl.classList.contains('invalid')) clearJobError(item);
+        });
+      }
+    });
+  }
+
+  /* ---- 自由模式：速度1、速度2…可增减，不分组、不选职业 ---- */
+  function buildFreeInputs() {
+    inputs = [];
+    var html = '';
+
+    for (var k = 1; k <= freeCount; k++) {
+      var id = 'spd_free_' + k;
+      var nameId = 'name_free_' + k;
+
+      html += '<div class="spd-field">' +
+                '<label for="' + id + '">速度' + k + '</label>' +
+                '<div class="spd-row free-row">' +
+                  '<div class="spd-input">' +
+                    '<input type="text" id="' + id + '" inputmode="decimal" autocomplete="off" ' +
+                      'placeholder="如 128 或 37.25">' +
+                  '</div>' +
+                '</div>' +
+                '<div class="name-input">' +
+                  '<span class="name-label">名称</span>' +
+                  '<input type="text" id="' + nameId + '" autocomplete="off" ' +
+                    'placeholder="' + k + '号 / 改名" aria-label="速度' + k + '的名称">' +
+                '</div>' +
+                '<div class="field-err" id="' + id + '_err"></div>' +
+              '</div>';
+
+      inputs.push({
+        el: null,
+        errElId: id + '_err',
+        id: id,
+        side: 'neutral',
+        index: k,
+        name: k + '号',
+        jobEl: null,
+        dotEl: null,
+        jobId: null,
+        dotId: null,
+        job: '',
+        // 自由模式的名称框：留空就用「k号」
+        nameEl: null,
+        nameId: nameId
+      });
+    }
+
+    speedGrid.innerHTML = html;
+    bindInputEvents();
+    syncFreeCtrl();
+  }
+
+  // 自由模式：把加减按钮的显示状态和可用状态同步好
+  // 非自由模式下这块必须彻底不可见、不可点，作为唯一权威开关
+  function syncFreeCtrl() {
+    if (!freeCtrl) return;
+    var info = MODES[currentMode] || MODES.arena;
+
+    // 自由模式用单列网格，其余模式用两列
+    if (speedGrid) speedGrid.classList.toggle('free-grid', !!info.neutral);
+
+    if (!info.neutral) {
+      freeCtrl.hidden = true;
+      freeCtrl.classList.add('is-off');   // 第二道保险，见下方 CSS
+      if (freePlus) freePlus.disabled = true;
+      if (freeMinus) freeMinus.disabled = true;
+      return;
+    }
+
+    freeCtrl.hidden = false;
+    freeCtrl.classList.remove('is-off');
+    if (freeMinus) freeMinus.disabled = (freeCount <= FREE_MIN);
+    if (freePlus) freePlus.disabled = (freeCount >= FREE_MAX);
+    if (freeHint) freeHint.textContent = '共 ' + freeCount + ' 个速度（' + FREE_MIN + '—' + FREE_MAX + ' 个）';
+  }
+
+  // 增减按钮只属于自由模式：即便有意外路径触发，也直接忽略
+  function inFreeMode() {
+    var info = MODES[currentMode] || MODES.arena;
+    return !!info.neutral;
+  }
+
+  // 增加一个速度框：新框叫「速度 N」，在报告里是「N号」
+  function addFreeField() {
+    if (!inFreeMode()) return;
+    if (freeCount >= FREE_MAX) return;
+    freeCount += 1;
+    buildFreeInputs();
+    // 焦点落到新出现的框，方便直接输入
+    var last = inputs[inputs.length - 1];
+    if (last && last.el) last.el.focus({ preventScroll: true });
+  }
+
+  // 减少一个速度框：总是删掉最新的那个，最少保留两个
+  function removeFreeField() {
+    if (!inFreeMode()) return;
+    if (freeCount <= FREE_MIN) return;
+    freeCount -= 1;
+    buildFreeInputs();
+  }
+
+  /* ============ 职业框的显示与报错 ============ */
+  // 选中项同步到 item.job，并让占位项显示成灰色、选中项显示成职业色
+  function syncJob(item) {
+    if (!item.jobEl) {
+      item.job = '';
+      return;
+    }
+    item.job = item.jobEl.value || '';
+
+    // 先清掉旧的职业色 class
+    JOB_KEYS.forEach(function (k) {
+      item.jobEl.classList.remove('picked-' + k);
+      if (item.dotEl) item.dotEl.classList.remove('dot-' + k);
+    });
+
+    if (item.job) {
+      item.jobEl.classList.remove('placeholder');
+      var key = JOB_DOT_KEY[item.job];
+      if (key) {
+        item.jobEl.classList.add('picked-' + key);
+        if (item.dotEl) item.dotEl.classList.add('dot-' + key);
+      }
+    } else {
+      item.jobEl.classList.add('placeholder');
+    }
+  }
+
+  function clearJobError(item) {
+    if (!item.jobEl) return;
+    item.jobEl.classList.remove('invalid');
+  }
+
+  function showJobError(item) {
+    if (!item.jobEl) return;
+    item.jobEl.classList.add('invalid');
+    item.jobEl.classList.remove('placeholder');
+  }
+
+  // 职业校验：只有多人挑战赛才要求每个速度框都有一个职业
+  function validateJob(item) {
+    if (!item.jobEl) {
+      return { ok: true, value: '' };
+    }
+    syncJob(item);
+    if (!item.job) {
+      return { ok: false, msg: JOB_ERR_MSG };
+    }
+    return { ok: true, value: item.job };
+  }
+
+  /* ============ 提交 ============ */
+  function submit() {
+    var info0 = MODES[currentMode] || MODES.arena;
+    // 挑战赛（2v2 / 4v4）：允许留空，只分析「速度 + 职业」都填了的完整数据，
+    // 但完整数据至少要 MIN_FULL 个（即 2 个）
+    var partialMode = (info0.perSide > 1);
+
+    var results = inputs.map(function (item) {
+      return validate(item.el.value);
+    });
+
+    var jobResults = inputs.map(function (item) {
+      return validateJob(item);
+    });
+
+    // 速度框原始内容（去掉首尾空格）
+    var speedRaw = inputs.map(function (item) {
+      return (item.el.value || '').trim();
+    });
+
+    // 每个位置的数据完整性：速度有值 + 职业已选 才算「完整数据」
+    var isFull = inputs.map(function (item, i) {
+      if (!partialMode) return results[i].ok;
+      var hasSpeed = speedRaw[i] !== '' && results[i].ok;
+      var hasJob = !!item.jobEl && jobResults[i].ok;
+      return hasSpeed && hasJob;
+    });
+
+    var fullCount = isFull.filter(Boolean).length;
+
+    var allOk = true;
+    var firstBad = null;
+
+    // ① 速度格式错误优先报错：只要填了内容但格式不合法，立刻拦下并保留输入
+    results.forEach(function (r, i) {
+      if (!partialMode) {
+        // 竞技场 / 自由：每个框都必填
+        if (r.ok) {
+          clearError(inputs[i]);
+        } else {
+          allOk = false;
+          showError(inputs[i], r.msg);
+          if (!firstBad) firstBad = inputs[i].el;
+        }
+        return;
+      }
+
+      // 挑战赛：留空的框不报错，填了内容但格式非法才报错
+      if (speedRaw[i] === '') {
+        clearError(inputs[i]);
+        return;
+      }
+      if (r.ok) {
+        clearError(inputs[i]);
+      } else {
+        allOk = false;
+        showError(inputs[i], r.msg);
+        if (!firstBad) firstBad = inputs[i].el;
+      }
+    });
+
+    // ② 挑战赛额外规则：完整数据不足 2 个
+    if (partialMode && allOk && fullCount < MIN_FULL) {
+      // 统计一下：有多少位置填了速度、有多少位置选了职业
+      var filledSpeedCount = speedRaw.filter(function (s) { return s !== ''; }).length;
+      var pickedJobCount = inputs.filter(function (item) {
+        return !!item.jobEl && !!item.job;
+      }).length;
+
+      var msgCount;
+      if (filledSpeedCount === 0 && pickedJobCount === 0) {
+        msgCount = '✕ 请至少填写 ' + MIN_FULL + ' 组数据（速度 + 职业都要填）。';
+      } else if (filledSpeedCount === 0) {
+        msgCount = '✕ 已选职业但还没填速度：速度和职业要成对填写，至少凑满 ' +
+                   MIN_FULL + ' 组。';
+      } else if (pickedJobCount === 0) {
+        msgCount = '✕ 已填速度但还没选职业：速度和职业要成对填写，至少凑满 ' +
+                   MIN_FULL + ' 组。';
+      } else {
+        msgCount = '✕ 完整数据只有 ' + fullCount + ' 组，至少需要 ' + MIN_FULL +
+                   ' 组（速度 + 职业都填才算一组）。';
+      }
+      out.innerHTML = '<span class="err">' + msgCount + '</span>';
+      return;
+    }
+
+    // ③ 非挑战赛：职业校验（竞技场 / 自由模式没有职业框，恒为通过）
+    if (!partialMode) {
+      jobResults.forEach(function (r, i) {
+        if (r.ok) {
+          clearJobError(inputs[i]);
+        } else {
+          allOk = false;
+          showJobError(inputs[i]);
+          if (!firstBad) firstBad = inputs[i].jobEl;
+        }
+      });
+    }
+
+    // 只要有一项不合格：不清空输入，只在结果区给出红色提示
+    if (!allOk) {
+      var badSpeed = results.some(function (r, i) {
+        return partialMode ? (speedRaw[i] !== '' && !r.ok) : !r.ok;
+      });
+      var badJob = !partialMode && jobResults.some(function (r) { return !r.ok; });
+      var msg;
+
+      if (badSpeed && badJob) {
+        msg = '✕ 请按照正确格式输入速度，并为每个位置选择职业（标红的框有问题）。';
+      } else if (badJob) {
+        msg = '✕ 请为标红的位置选择职业后再提交。';
+      } else {
+        msg = '✕ 请按照正确格式输入后再提交（标红的输入框有问题）。';
+      }
+
+      out.innerHTML = '<span class="err">' + msg + '</span>';
+      if (firstBad) firstBad.focus();
+      return;
+    }
+
+    // 先记下本次的职业（稍后要清空下拉框，但报告里还要用它命名）
+    var jobs = jobResults.map(function (r) { return r.ok ? r.value : ''; });
+
+    // 自由模式的名称：文本框留空就沿用「N号」；填了就原样用（文字、数字、符号都行）
+    var freeNames = inputs.map(function (item) {
+      if (!item.nameEl) return '';
+      return item.nameEl.value.trim();
+    });
+
+    // 全部合格：清空速度输入框、名称框、职业下拉框复位，再开始运算
+    inputs.forEach(function (item) {
+      item.el.value = '';
+      clearError(item);
+      clearJobError(item);
+      if (item.nameEl) item.nameEl.value = '';
+      if (item.jobEl) {
+        item.jobEl.value = '';
+        item.job = '';
+        // 走一遍 syncJob，把职业色 class 与色点一并复位
+        syncJob(item);
+      }
+    });
+
+    var info = MODES[currentMode] || MODES.arena;
+
+    // —— 行动值（固定基准 10000）——
+    // 沿用 1v1 的老公式：次数 t = √(a ÷ b)，行动值 = 10000 ÷ t。
+    // 多人时把“全场最慢的单位”当作 b、自己当作 a，即
+    //     行动值 = 10000 ÷ √(自己速度 ÷ 全场最慢速度)
+    // 于是最慢的单位恰为 10000，速度越快数值越小、出手越早；
+    // 1v1 时与原先结果完全一致（快方 5000、慢方 10000）。
+    // 挑战赛允许留空：只有「速度 + 职业」都填了的完整数据才参与分析，
+    // 不完整的直接剔除，既不算行动值也不进行动顺序。
+    var activeIdx = [];
+    inputs.forEach(function (item, i) {
+      if (isFull[i]) activeIdx.push(i);
+    });
+    if (!activeIdx.length) activeIdx = inputs.map(function (_, i) { return i; });
+
+    var speeds = activeIdx.map(function (i) { return results[i].value; });
+    var maxSpd = Math.max.apply(null, speeds);
+    var minSpd = Math.min.apply(null, speeds);
+
+    // 同一阵营里出现相同职业时，靠后缀区分是谁：
+    //   · 恰好两个 → 速度快的叫「（快）」，慢的叫「（慢）」 （2v2 只会走到这一种）
+    //   · 三个及以上 → 按速度从快到慢依次叫「（1速）」「（2速）」「（3速）」「（4速）」
+    // 只有同阵营、同职业扎堆才加后缀；速度完全相同时按输入顺序，先填的算快。
+    // 只在参与分析的单位之间统计，避免被留空的空位干扰。
+    var jobSeen = {};
+    var jobGroups = [];
+    activeIdx.forEach(function (i) {
+      var job = jobs[i];
+      if (!job) return;
+      var key = inputs[i].side + '|' + job;
+      if (!jobSeen[key]) {
+        jobSeen[key] = { list: [] };
+        jobGroups.push(key);
+      }
+      jobSeen[key].list.push(i);
+    });
+
+    var jobSuffix = jobs.map(function () { return ''; });
+    jobGroups.forEach(function (key) {
+      var list = jobSeen[key].list;
+      if (list.length < 2) return;
+
+      // 按速度从快到慢排
+      var ordered = list.slice().sort(function (x, y) {
+        if (results[x].value !== results[y].value) return results[y].value - results[x].value;
+        return x - y;
+      });
+
+      if (ordered.length === 2) {
+        jobSuffix[ordered[0]] = '（快）';
+        jobSuffix[ordered[1]] = '（慢）';
+      } else {
+        ordered.forEach(function (idx, pos) {
+          jobSuffix[idx] = '（' + (pos + 1) + '速）';
+        });
+      }
+    });
+
+    var units = activeIdx.map(function (i) {
+      var item = inputs[i];
+      var spd = results[i].value;
+      var av = BASE_AV / Math.sqrt(spd / minSpd);
+      var job = jobs[i] || '';
+      var sideName = (item.side === 'ally') ? '我方' : (item.side === 'enemy' ? '对方' : '');
+      var jobPart = job ? (job + jobSuffix[i]) : '';
+      // 自由模式：名称框填了就用填的内容，留空仍是「N号」
+      var shownName = (freeNames[i] || item.name);
+      // 转义，防止名称里的 < > & 被当成 HTML 解析
+      var displayName = esc(shownName);
+      return {
+        av: av,
+        side: item.side,
+        name: shownName,
+        // 报告里显示的（已转义）名称
+        displayName: displayName,
+        // 多人挑战赛里，报告用「我方斗士」这种写法代替「我方1号」
+        label: job ? (sideName + jobPart) : '',
+        // 职业段（职业名 + 快慢后缀），渲染时单独上职业色
+        jobPart: jobPart,
+        speed: spd,
+        isFastest: (maxSpd - spd) <= EPS * Math.max(maxSpd, spd)
+      };
+    });
+
+    // —— 行动顺序表 ——
+    // 初始展示手数按模式走：竞技场 10、2v2 20、4v4 30、自由 30
+    var initRows = info.rows || 10;
+    var rows = simulate(units, initRows, 0);
+    var tbody = rows.map(rowHtml).join('');
+    var isSoloMode = (info.perSide === 1);
+    // 自由模式：无阵营、无职业，只按 1号 / 2号 报
+    var isNeutral = !!info.neutral;
+
+    // 配色：竞技场绿/红，挑战赛紫/橙（避开四种职业色），自由模式中性灰
+    var allyWho = isNeutral ? 'who-free' : (isSoloMode ? 'who-ally' : 'who-ally-job');
+    var enemyWho = isNeutral ? 'who-free' : (isSoloMode ? 'who-enemy' : 'who-enemy-job');
+
+    var headHtml = '';
+
+    // 竞技场保留“慢方行动 1 轮 / 快方行动 X 次”那句话与公式明细；
+    // 自由模式与多人模式不报告这句话，直接给行动值
+    if (isSoloMode && !isNeutral) {
+      var a = maxSpd, b = minSpd;
+      var ratio = a / b;
+      var times = Math.sqrt(ratio);
+
+      var fastIsAlly = (units[0].av <= units[1].av);
+      var fastName = '<span class="who-tag ' + (fastIsAlly ? allyWho : enemyWho) + '">' +
+                     (fastIsAlly ? '我方' : '对方') + '</span>';
+      var slowName = '<span class="who-tag ' + (fastIsAlly ? enemyWho : allyWho) + '">' +
+                     (fastIsAlly ? '对方' : '我方') + '</span>';
+
+      headHtml +=
+        '<div class="line">当' + slowName + '行动<b>1</b>轮后，' + fastName + '行动<b>' +
+          trimNum(times, 4) + '</b>次</div>' +
+        '<div class="detail">' +
+          '速度 a = ' + trimNum(a, 4) + '，速度 b = ' + trimNum(b, 4) +
+          '，a ÷ b = ' + trimNum(ratio, 6) +
+          '，√(a ÷ b) = ' + trimNum(times, 6) +
+        '</div>';
+    }
+
+    // 行动值列表：按行动值从小到大排，谁先出手一目了然
+    var sortedUnits = units.slice().sort(function (x, y) { return x.av - y.av; });
+    var avList = sortedUnits.map(function (u) {
+      var isAlly = (u.side === 'ally');
+      var inner;
+      if (isNeutral) {
+        inner = u.displayName || u.name;                 // 自由模式：1号 / 2号 或自定义名称
+      } else if (isSoloMode) {
+        inner = isAlly ? '我方' : '对方';                 // 竞技场：我方 / 对方
+      } else {
+        inner = tagContent(isAlly ? '我方' : '对方', u.jobPart || '');
+      }
+      return '<div class="av-row">' +
+               '<span class="av-name">' +
+                 '<span class="who-tag ' + (isAlly ? allyWho : enemyWho) + '">' +
+                   inner +
+                 '</span>' +
+                 '<em>（速度 ' + trimNum(u.speed, 4) +
+                   (u.isFastest ? '，全场最快' : '') + '）</em>' +
+               '</span>' +
+               '<span class="av-value">' + intText(u.av) + '</span>' +
+             '</div>';
+    }).join('');
+
+    var whoHead = isNeutral ? '单位' : (isSoloMode ? '行动方' : '行动者');
+
+    // 挑战赛的表头拆成「我方」「对方」两列；其余模式保持单列
+    var seqHead;
+    var tableCls;
+    if (!isSoloMode && !isNeutral) {
+      seqHead = '<tr>' +
+                  '<th>顺序</th>' +
+                  '<th class="col-ally">我方</th>' +
+                  '<th class="col-enemy">对方</th>' +
+                  '<th>对应行动值</th>' +
+                '</tr>';
+      tableCls = 'seq-table duel';
+    } else {
+      seqHead = '<tr><th>顺序</th><th>' + whoHead + '</th><th>对应行动值</th></tr>';
+      tableCls = 'seq-table';
+    }
+
+    headHtml +=
+      '<div class="section">' +
+        '<div class="section-title">行动值（基准 ' + intText(BASE_AV) + '，数值越大出手越晚）</div>' +
+        avList +
+        '<div class="note">行动值 = ' + intText(BASE_AV) + ' ÷ √(该单位速度 ÷ 全场最慢速度)，' +
+          '所以最慢的单位恰为 ' + intText(BASE_AV) + '，速度越快数值越小、出手越早。' +
+          ((isSoloMode || isNeutral) ? '' : info.note) + '</div>' +
+      '</div>' +
+      '<div class="section">' +
+        '<div class="section-title" id="seqTitle">行动顺序（前 ' + rows.length + ' 手）</div>' +
+        '<div class="seq-scroll">' +
+          '<table class="' + tableCls + '">' +
+            '<thead>' + seqHead + '</thead>' +
+            '<tbody id="seqBody">' + tbody + '</tbody>' +
+          '</table>' +
+        '</div>' +
+        '<button type="button" id="moreBtn">延长 20 个行动</button>' +
+        '<div class="note">对应行动值的来历：每个单位第 n 次出手的读数是「自己的行动值 × n」，' +
+          '把所有人的这些数放在一起从小到大排序，第几个被数到就是第几手，所以序列必然单调递增。' +
+          ((isSoloMode || isNeutral) ? '' : '表中左列为我方、右列为对方，各列只写职业名：' +
+            '同一方两人职业相同时用「（快）」「（慢）」区分谁更快，' +
+            '三人及以上则按速度叫「（1速）」「（2速）」「（3速）」「（4速）」。') +
+          '表中为四舍五入后的整数，计算全程保留完整小数精度。</div>' +
+      '</div>';
+
+    out.innerHTML = headHtml;
+
+    // 记住本次的参数，供“延长”使用（lastSide 用于跨段判断连续行动）
+    simState = {
+      units: units,
+      shown: rows.length,
+      lastSide: rows.length ? rows[rows.length - 1].side : null
+    };
+
+    var moreBtn = document.getElementById('moreBtn');
+    if (moreBtn) moreBtn.addEventListener('click', extend);
+  }
+
+  // 单行 HTML（提交与延长共用同一套渲染，保证风格一致）
+  // 竞技场只报阵营；2v2 / 4v4 拆成「我方」「对方」两列，只写职业名
+  // 配色跟着模式走：竞技场绿/红，挑战赛紫/橙
+  function rowHtml(r) {
+    var isAlly = (r.side === 'ally');
+    var info = MODES[currentMode] || MODES.arena;
+
+    // 竞技场：同一方连续行动，第二手起整行加框（我方绿、对方红）
+    var streak = (info.perSide === 1 && !info.neutral && r.streakSide)
+      ? 'streak-' + r.streakSide : '';
+
+    // 自由模式：不分阵营，直接报「1号」「2号」
+    if (info.neutral) {
+      return '<tr>' +
+               '<td class="no">' + r.no + '</td>' +
+               '<td class="who"><span class="tag tag-free">' + (r.displayName || '') + '</span></td>' +
+               '<td class="av">' + intText(r.av) + '</td>' +
+             '</tr>';
+    }
+
+    var sideText = isAlly ? '我方' : '对方';
+    var jobMode = (info.perSide > 1);
+
+    // 挑战赛：拆成我方 / 对方两列，各自只显示职业名（保留快慢后缀）
+    if (jobMode) {
+      var allyCell = isAlly ? jobCell(r.jobPart || '') : '';
+      var enemyCell = isAlly ? '' : jobCell(r.jobPart || '');
+      return '<tr' + (streak ? ' class="' + streak + '"' : '') + '>' +
+               '<td class="no">' + r.no + '</td>' +
+               '<td class="who col-ally">' + allyCell + '</td>' +
+               '<td class="who col-enemy">' + enemyCell + '</td>' +
+               '<td class="av">' + intText(r.av) + '</td>' +
+             '</tr>';
+    }
+
+    // 竞技场：整行只显示阵营
+    var cls = isAlly ? 'tag-ally' : 'tag-enemy';
+    return '<tr' + (streak ? ' class="' + streak + '"' : '') + '>' +
+             '<td class="no">' + r.no + '</td>' +
+             '<td class="who"><span class="tag ' + cls + '">' +
+               sideText + '</span></td>' +
+             '<td class="av">' + intText(r.av) + '</td>' +
+           '</tr>';
+  }
+
+  // “延长 20 个行动”：接着当前已显示的手数往下追加一段
+  function extend() {
+    if (!simState) return;
+
+    var body = document.getElementById('seqBody');
+    var title = document.getElementById('seqTitle');
+    if (!body) return;
+
+    var from = simState.shown + 1;
+    var add = simulate(simState.units, STEP, simState.shown, simState.lastSide);
+    if (!add.length) return;
+
+    // 用 insertAdjacentHTML 追加，避免重建整张表
+    body.insertAdjacentHTML('beforeend', add.map(rowHtml).join(''));
+
+    simState.shown += add.length;
+    simState.lastSide = add[add.length - 1].side;
+
+    if (title) {
+      title.textContent = '行动顺序（第 1 — ' + simState.shown + ' 手，本次新增第 ' +
+                          from + ' — ' + simState.shown + ' 手）';
+    }
+
+    // 故意不滚动：玩家应接着往下读新生成的部分，按钮滑出屏幕也没关系
+  }
+
+  btn.addEventListener('click', submit);
+
+  /* ============ 模式切换 ============ */
+  function applyMode() {
+    currentMode = modeSel ? modeSel.value : 'arena';
+    var info = MODES[currentMode] || MODES.arena;
+    if (modeDesc) modeDesc.textContent = info.desc;
+
+    // 进入自由模式时，速度框数量回到默认的 2 个
+    freeCount = FREE_MIN;
+
+    // 换模式 = 换数量的输入框，整体重建（清空上一模式的填写内容与报错）
+    buildInputs();
+
+    // 非自由模式要恢复正常的两列网格
+    if (speedGrid) speedGrid.classList.toggle('free-grid', !!info.neutral);
+
+    // 切换模式后清掉上一次的结果，避免不同模式的输出混在一起
+    simState = null;
+    out.innerHTML = '';
+  }
+
+  if (freePlus) freePlus.addEventListener('click', addFreeField);
+  if (freeMinus) freeMinus.addEventListener('click', removeFreeField);
+
+  if (modeSel) modeSel.addEventListener('change', applyMode);
+  applyMode();
+
+  /* ============ 回到顶部 ============ */
+  // 往下滑过约一屏后，右下角浮出双箭头按钮
+  function onScroll() {
+    if (!topBtn) return;
+    var y = window.pageYOffset || document.documentElement.scrollTop || 0;
+    var trigger = Math.max(240, window.innerHeight * 0.6);
+    if (y > trigger) {
+      topBtn.classList.add('show');
+    } else {
+      topBtn.classList.remove('show');
+    }
+  }
+
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll);
+  onScroll();
+
+  if (topBtn) {
+    topBtn.addEventListener('click', function () {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      // 回到顶部后把焦点交回第一个输入框，方便直接输入下一组速度
+      if (inputs[0] && inputs[0].el) inputs[0].el.focus({ preventScroll: true });
+    });
+  }
+
+  /* ============ 资讯栏 ============ */
+  var infoBtn = document.getElementById('infoBtn');
+  var infoModal = document.getElementById('infoModal');
+  var infoOverlay = document.getElementById('infoOverlay');
+  var infoBody = document.getElementById('infoBody');
+  var infoPages = infoModal ? infoModal.querySelectorAll('.info-page') : [];
+  var infoPrev = document.getElementById('infoPrev');
+  var infoNext = document.getElementById('infoNext');
+  var infoDots = document.getElementById('infoDots');
+  var infoOpen = false;
+  var infoPage = 0;
+  var infoTotal = infoPages.length;
+
+  // 生成页码点
+  if (infoDots && infoTotal > 0) {
+    var dotsHtml = '';
+    for (var pi = 0; pi < infoTotal; pi++) {
+      dotsHtml += '<span class="pager-dot' + (pi === 0 ? ' on' : '') + '"></span>';
+    }
+    infoDots.innerHTML = dotsHtml;
+  }
+
+  // 切页：idx 会首尾循环（-1 → 最后一页，超出 → 第一页）
+  function gotoInfoPage(idx) {
+    if (!infoTotal) return;
+    infoPage = ((idx % infoTotal) + infoTotal) % infoTotal;
+    for (var i = 0; i < infoPages.length; i++) {
+      infoPages[i].classList.toggle('active', i === infoPage);
+    }
+    if (infoDots) {
+      var ds = infoDots.children;
+      for (var d = 0; d < ds.length; d++) {
+        ds[d].classList.toggle('on', d === infoPage);
+      }
+    }
+    // 翻页后正文回到顶部，避免停在上页的滚动位置
+    if (infoBody) infoBody.scrollTop = 0;
+    updateMoreHint();
+  }
+
+  // 正文是否溢出：溢出时给底部加渐隐提示，滚到底就去掉
+  function updateMoreHint() {
+    if (!infoBody) return;
+    var overflowing = infoBody.scrollHeight - infoBody.clientHeight - infoBody.scrollTop > 4;
+    infoBody.classList.toggle('has-more', overflowing);
+  }
+
+  if (infoBody) {
+    infoBody.addEventListener('scroll', updateMoreHint);
+  }
+
+  if (infoPrev) {
+    infoPrev.addEventListener('click', function (e) {
+      e.stopPropagation();
+      gotoInfoPage(infoPage - 1);
+    });
+  }
+
+  if (infoNext) {
+    infoNext.addEventListener('click', function (e) {
+      e.stopPropagation();
+      gotoInfoPage(infoPage + 1);
+    });
+  }
+
+  function openInfo() {
+    if (!infoModal || infoOpen) return;
+    infoOpen = true;
+    infoModal.classList.add('open');
+    infoModal.setAttribute('aria-hidden', 'false');
+    if (infoOverlay) infoOverlay.classList.add('open');
+    document.documentElement.classList.add('info-lock');
+    // 每次打开都从第一页、正文顶部开始读
+    gotoInfoPage(0);
+  }
+
+  function closeInfo() {
+    if (!infoModal || !infoOpen) return;
+    infoOpen = false;
+    infoModal.classList.remove('open');
+    infoModal.setAttribute('aria-hidden', 'true');
+    if (infoOverlay) infoOverlay.classList.remove('open');
+    document.documentElement.classList.remove('info-lock');
+  }
+
+  if (infoBtn) {
+    infoBtn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      openInfo();
+    });
+  }
+
+  // 点遮罩任意处关闭
+  if (infoOverlay) {
+    infoOverlay.addEventListener('click', closeInfo);
+  }
+
+  // 点弹窗之外的空白也关闭（遮罩已覆盖全屏，这里是双保险）
+  document.addEventListener('click', function (e) {
+    if (!infoOpen) return;
+    if (infoModal && infoModal.contains(e.target)) return;
+    if (infoBtn && infoBtn.contains(e.target)) return;
+    closeInfo();
+  });
+
+  // Esc 关闭；左右方向键翻页
+  document.addEventListener('keydown', function (e) {
+    if (!infoOpen) return;
+    if (e.key === 'Escape' || e.key === 'Esc') {
+      closeInfo();
+    } else if (e.key === 'ArrowRight') {
+      gotoInfoPage(infoPage + 1);
+    } else if (e.key === 'ArrowLeft') {
+      gotoInfoPage(infoPage - 1);
+    }
+  });
+})();
+</script>
+</body>
+</html>
